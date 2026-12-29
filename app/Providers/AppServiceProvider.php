@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Vite;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +28,32 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->createViteMacros();
         $this->configureUrls();
+        $this->configureRateLimits();
+    }
+
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('login', function (Request $request): array {
+            $email = is_string($request->input('email')) ? Str::lower($request->input('email')) : '';
+
+            return [
+                Limit::perMinute(5)->by("login:{$email}|{$request->ip()}")->response($this->tooManyAttempts(...)),
+                Limit::perMinute(20)->by("login:{$request->ip()}")->response($this->tooManyAttempts(...)),
+            ];
+        });
+
+        RateLimiter::for('register', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by("register:{$request->ip()}")
+            ->response($this->tooManyAttempts(...)));
+    }
+
+    private function tooManyAttempts(Request $request): Response
+    {
+        $message = 'Muitas tentativas. Tente de novo em um minuto.';
+
+        return $request->is('api/*')
+            ? response()->json(['message' => $message, 'success' => false], Response::HTTP_TOO_MANY_REQUESTS)
+            : back()->withErrors(['email' => $message])->withInput($request->only('email', 'remember'));
     }
 
     private function configureUrls(): void

@@ -11,14 +11,14 @@ Route::get('/', [SiteController::class, 'index'])->name('index');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
-    Route::post('/login', [LoginController::class, 'authenticate'])->name('auth.login');
+    Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:login')->name('auth.login');
     Route::get('/cadastro', [RegisterController::class, 'index'])->name('register');
-    Route::post('/cadastro', [RegisterController::class, 'store'])->name('auth.register');
+    Route::post('/cadastro', [RegisterController::class, 'store'])->middleware('throttle:register')->name('auth.register');
 });
 
 // OAUTH
-Route::get('/auth/{provider}/redirect',[OAuthController::class, 'redirect'])->name('oauth.redirect');
-Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+Route::get('/auth/{provider}/redirect',[OAuthController::class, 'redirect'])->whereIn('provider', ['github', 'google'])->name('oauth.redirect');
+Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->whereIn('provider', ['github', 'google'])->name('oauth.callback');
 
 // AUTH
 Route::middleware('auth')->group(function () {

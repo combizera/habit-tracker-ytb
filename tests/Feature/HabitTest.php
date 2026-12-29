@@ -117,3 +117,13 @@ test('a habit id that is not a number is not found', function () {
     $this->delete('/dashboard/habits/abc')->assertNotFound();
     $this->post('/dashboard/habits/abc/toggle')->assertNotFound();
 });
+
+test('a habit cannot be given to another user', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $other = User::factory()->create();
+
+    $this->put("/dashboard/habits/{$habit->id}", ['name' => 'Nadar', 'user_id' => $other->id])
+        ->assertRedirect(route('habits.index'));
+
+    expect($habit->refresh())->name->toBe('Nadar')->user_id->toBe($this->user->id);
+});
