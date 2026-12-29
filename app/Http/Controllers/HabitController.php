@@ -65,7 +65,7 @@ class HabitController extends Controller
     {
         $this->authorize('update', $habit);
 
-        $habit->update($request->all());
+        $habit->update($request->validated());
 
         return redirect()
             ->route('habits.index')
