@@ -7,8 +7,10 @@ use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
 use App\Models\HabitLog;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HabitController extends Controller
@@ -17,9 +19,9 @@ class HabitController extends Controller
 
     public function index(): View
     {
-        $habits = Auth::user()->habits()
-            ->with('habitLogs')
-            ->get();
+        $habits = $this->alphabetically(
+            Auth::user()->habits()->with('habitLogs')->get()
+        );
 
         return view('dashboard', compact('habits'));
     }
@@ -86,7 +88,7 @@ class HabitController extends Controller
 
     public function settings()
     {
-        $habits = Auth::user()->habits;
+        $habits = $this->alphabetically(Auth::user()->habits);
 
         return view('habits.settings', compact('habits'));
     }
@@ -133,12 +135,25 @@ class HabitController extends Controller
         $startDate = "{$selectedYear}-01-01";
         $endDate = "{$selectedYear}-12-31";
 
-        $habits = Auth::user()->habits()
-            ->with(['habitLogs' => function($query) use ($startDate, $endDate){
-                $query->whereBetween('completed_at', [$startDate, $endDate]);
-            }])
-            ->get();
+        $habits = $this->alphabetically(
+            Auth::user()->habits()
+                ->with(['habitLogs' => fn ($query) => $query->whereBetween('completed_at', [$startDate, $endDate])])
+                ->get()
+        );
 
         return view('habits.history', compact('habits', 'selectedYear', 'avaliableYears'));
+    }
+
+    /**
+     * Sorted here because the order of the database depends on its collation.
+     *
+     * @param  Collection<int, Habit>  $habits
+     * @return Collection<int, Habit>
+     */
+    private function alphabetically(Collection $habits): Collection
+    {
+        return $habits
+            ->sortBy(fn (Habit $habit): string => Str::lower(Str::ascii($habit->name)))
+            ->values();
     }
 }

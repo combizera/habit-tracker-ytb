@@ -102,3 +102,18 @@ test('the history shows the first and the last day of the selected year only', f
 test('the history refuses a year out of range', function () {
     $this->get('/dashboard/habits/historico/2024')->assertNotFound();
 });
+
+test('the habits are in alphabetical order, whatever the accents and the case', function (string $uri) {
+    foreach (['Zumba', 'ler', 'Água', 'Correr'] as $name) {
+        $this->user->habits()->create(['name' => $name]);
+    }
+
+    $this->get($uri)->assertOk()->assertSeeInOrder(['Água', 'Correr', 'ler', 'Zumba']);
+})->with(['/dashboard/habits', '/dashboard/habits/configurar', '/dashboard/habits/historico']);
+
+test('a habit id that is not a number is not found', function () {
+    $this->get('/dashboard/habits/abc/edit')->assertNotFound();
+    $this->put('/dashboard/habits/abc', ['name' => 'Ler'])->assertNotFound();
+    $this->delete('/dashboard/habits/abc')->assertNotFound();
+    $this->post('/dashboard/habits/abc/toggle')->assertNotFound();
+});
