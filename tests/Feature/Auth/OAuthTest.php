@@ -67,3 +67,38 @@ test('a provider account without an email is refused', function () {
     $this->assertGuest();
     $this->assertDatabaseEmpty('users');
 });
+
+test('the social login does not change an account that already exists', function () {
+    $user = User::factory()->create(['name' => 'Ana Souza', 'email' => 'ana@example.com']);
+    fakeProvider('google', ['name' => 'Ana', 'email' => 'ana@example.com', 'email_verified' => true]);
+
+    $this->get('/auth/google/callback')->assertRedirect(route('habits.index'));
+
+    expect($user->fresh()->password)->toBe($user->password)
+        ->and($user->fresh()->name)->toBe('Ana Souza');
+});
+
+test('a google email that is not verified is refused', function (array $raw) {
+    User::factory()->create(['email' => 'ana@example.com']);
+    fakeProvider('google', ['name' => 'Ana', 'email' => 'ana@example.com', ...$raw]);
+
+    $this->get('/auth/google/callback')->assertRedirect(route('login'))->assertSessionHas('error');
+
+    $this->assertGuest();
+})->with([
+    'not verified' => [['email_verified' => false]],
+    'without the information' => [[]],
+]);
+
+test('a provider account without a name uses the nickname', function () {
+    fakeProvider('github', ['name' => null, 'login' => 'ana', 'email' => 'ana@example.com']);
+
+    $this->get('/auth/github/callback')->assertRedirect(route('habits.index'));
+
+    expect(User::query()->sole()->name)->toBe('ana');
+});
+
+test('an unknown provider is not found', function () {
+    $this->get('/auth/facebook/redirect')->assertNotFound();
+    $this->get('/auth/facebook/callback')->assertNotFound();
+});

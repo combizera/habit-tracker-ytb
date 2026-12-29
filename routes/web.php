@@ -17,8 +17,8 @@ Route::middleware('guest')->group(function () {
 });
 
 // OAUTH
-Route::get('/auth/{provider}/redirect',[OAuthController::class, 'redirect'])->name('oauth.redirect');
-Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+Route::get('/auth/{provider}/redirect',[OAuthController::class, 'redirect'])->whereIn('provider', ['github', 'google'])->name('oauth.redirect');
+Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->whereIn('provider', ['github', 'google'])->name('oauth.callback');
 
 // AUTH
 Route::middleware('auth')->group(function () {
