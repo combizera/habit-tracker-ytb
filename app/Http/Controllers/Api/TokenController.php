@@ -7,7 +7,6 @@ use App\Http\Requests\LoginRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use function Pest\Laravel\json;
 
 class TokenController extends Controller
 {
