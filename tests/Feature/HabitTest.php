@@ -1,0 +1,104 @@
+<?php
+
+use App\Models\Habit;
+use App\Models\HabitLog;
+use App\Models\User;
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+});
+
+test('guests are sent to the login page', function (string $uri) {
+    auth()->logout();
+
+    $this->get($uri)->assertRedirect(route('login'));
+})->with(['/dashboard/habits', '/dashboard/habits/configurar', '/dashboard/habits/historico']);
+
+test('the pages list only the habits of the user', function (string $uri) {
+    $this->user->habits()->create(['name' => 'Ler']);
+    User::factory()->create()->habits()->create(['name' => 'Nadar']);
+
+    $this->get($uri)->assertOk()->assertSee('Ler')->assertDontSee('Nadar');
+})->with(['/dashboard/habits', '/dashboard/habits/configurar', '/dashboard/habits/historico']);
+
+test('a user creates a habit', function () {
+    $this->get('/dashboard/habits/create')->assertOk();
+
+    $this->post('/dashboard/habits', ['name' => 'Ler'])->assertRedirect(route('habits.index'));
+
+    expect($this->user->habits()->sole()->name)->toBe('Ler');
+});
+
+test('a user cannot repeat a habit name, but two users can use the same one', function () {
+    $other = User::factory()->create();
+    $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->post('/dashboard/habits', ['name' => 'Ler'])->assertSessionHasErrors('name');
+    $this->actingAs($other)->post('/dashboard/habits', ['name' => 'Ler'])->assertSessionHasNoErrors();
+
+    expect(Habit::query()->count())->toBe(2);
+});
+
+test('a user renames a habit', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->get("/dashboard/habits/{$habit->id}/edit")->assertOk()->assertSee('Ler');
+    $this->put("/dashboard/habits/{$habit->id}", ['name' => 'Ler muito'])->assertRedirect(route('habits.index'));
+
+    expect($habit->refresh()->name)->toBe('Ler muito');
+});
+
+test('a user removes a habit and its logs', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $this->post("/dashboard/habits/{$habit->id}/toggle");
+
+    $this->delete("/dashboard/habits/{$habit->id}")->assertRedirect(route('habits.index'));
+
+    $this->assertDatabaseEmpty('habits');
+    $this->assertDatabaseEmpty('habit_logs');
+});
+
+test('a user cannot touch the habit of another user', function (string $method, string $suffix) {
+    $habit = User::factory()->create()->habits()->create(['name' => 'Nadar']);
+
+    $this->call($method, "/dashboard/habits/{$habit->id}{$suffix}", ['name' => 'Ler'])->assertForbidden();
+
+    expect($habit->refresh()->name)->toBe('Nadar');
+})->with([
+    'edit' => ['GET', '/edit'],
+    'update' => ['PUT', ''],
+    'delete' => ['DELETE', ''],
+    'toggle' => ['POST', '/toggle'],
+]);
+
+test('the toggle marks and unmarks the habit of the day', function () {
+    $this->travelTo('2026-03-10 22:30:00');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->post("/dashboard/habits/{$habit->id}/toggle")->assertSessionHas('success');
+    $log = HabitLog::query()->sole();
+    expect($log->user_id)->toBe($this->user->id)
+        ->and($log->completed_at)->toBe('2026-03-10')
+        ->and($habit->fresh()->wasCompletedToday())->toBeTrue();
+
+    $this->post("/dashboard/habits/{$habit->id}/toggle")->assertSessionHas('warning');
+    $this->assertDatabaseEmpty('habit_logs');
+});
+
+test('the history shows the first and the last day of the selected year only', function () {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    foreach (['2024-12-31', '2025-01-01', '2025-12-31', '2026-01-01'] as $day) {
+        $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => $day]);
+    }
+
+    $logs = $this->get('/dashboard/habits/historico/2025')->assertOk()->viewData('habits')->sole()->habitLogs;
+
+    expect($logs->pluck('completed_at')->sort()->values()->all())->toBe(['2025-01-01', '2025-12-31']);
+});
+
+test('the history refuses a year out of range', function () {
+    $this->get('/dashboard/habits/historico/2024')->assertNotFound();
+});
