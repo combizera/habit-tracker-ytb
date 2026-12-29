@@ -130,8 +130,8 @@ class HabitController extends Controller
             abort(404, 'Ano inválido.');
         }
 
-        $startDate = Carbon::create($selectedYear, 1, 1);
-        $endDate = Carbon::create($selectedYear, 12, 31, 23, 59, 59);
+        $startDate = "{$selectedYear}-01-01";
+        $endDate = "{$selectedYear}-12-31";
 
         $habits = Auth::user()->habits()
             ->with(['habitLogs' => function($query) use ($startDate, $endDate){
