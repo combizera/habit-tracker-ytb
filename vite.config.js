@@ -7,9 +7,9 @@ export default defineConfig({
     laravel({
       input: [
         'resources/css/app.css',
-        'resources/js/app.js',
-        'resources/js/assets.js'
+        'resources/js/app.js'
       ],
+      assets: ['resources/img/**'],
       refresh: true,
     }),
     tailwindcss(),
