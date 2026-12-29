@@ -21,8 +21,13 @@ class OAuthController extends Controller
     {
         $providerUser = Socialite::driver($provider)->user();
 
+        if (blank($providerUser->email)) {
+            return redirect(route('login'))
+                ->with('error', 'Sua conta não tem um e-mail verificado.');
+        }
+
         $user = User::query()->updateOrCreate([
-            'email'     => $providerUser->email,
+            'email'     => Str::lower($providerUser->email),
         ], [
             'name' => $providerUser->name,
             'password' => Str::password(32),

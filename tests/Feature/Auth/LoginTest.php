@@ -39,3 +39,10 @@ test('logged in users are sent from the login page to the habits', function () {
         ->get('/login')
         ->assertRedirect(route('habits.index'));
 });
+
+test('the email case does not matter', function () {
+    $this->post('/login', ['email' => 'Ana@Example.com', 'password' => 'password'])
+        ->assertRedirect(route('habits.index'));
+
+    $this->assertAuthenticatedAs($this->user);
+});

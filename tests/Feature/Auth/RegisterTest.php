@@ -39,3 +39,17 @@ test('the password has to be confirmed', function () {
 
     $this->assertDatabaseEmpty('users');
 });
+
+test('the email is saved in lower case', function () {
+    $this->post('/cadastro', registration(['email' => 'Ana@Example.com']))->assertSessionHasNoErrors();
+
+    expect(User::query()->sole()->email)->toBe('ana@example.com');
+});
+
+test('an email that differs only in case is already in use', function () {
+    User::factory()->create(['email' => 'ana@example.com']);
+
+    $this->post('/cadastro', registration(['email' => 'Ana@Example.com']))->assertSessionHasErrors('email');
+
+    $this->assertDatabaseCount('users', 1);
+});

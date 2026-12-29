@@ -42,3 +42,8 @@ test('logout all removes every token of the user', function () {
 test('the logout needs a token', function () {
     $this->postJson('/api/v1/logout')->assertUnauthorized();
 });
+
+test('the email case does not matter', function () {
+    $this->postJson('/api/v1/login', ['email' => 'Ana@Example.com', 'password' => 'password'])
+        ->assertCreated();
+});

@@ -48,3 +48,22 @@ test('a person with an account is logged in to it', function () {
     $this->assertDatabaseCount('users', 1);
     $this->assertAuthenticatedAs($user);
 });
+
+test('the email case of the provider does not create a second account', function () {
+    $user = User::factory()->create(['email' => 'ana@example.com']);
+    fakeProvider('google', ['name' => 'Ana', 'email' => 'Ana@Example.com', 'email_verified' => true]);
+
+    $this->get('/auth/google/callback')->assertRedirect(route('habits.index'));
+
+    $this->assertDatabaseCount('users', 1);
+    $this->assertAuthenticatedAs($user);
+});
+
+test('a provider account without an email is refused', function () {
+    fakeProvider('github', ['name' => 'Ana', 'login' => 'ana', 'email' => null]);
+
+    $this->get('/auth/github/callback')->assertRedirect(route('login'))->assertSessionHas('error');
+
+    $this->assertGuest();
+    $this->assertDatabaseEmpty('users');
+});
