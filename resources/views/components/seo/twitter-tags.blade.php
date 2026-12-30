@@ -8,5 +8,5 @@
   <meta name="twitter:description" content="{{ config('app.name') }}" />
 @endif
 @if (!empty($settings->office_og_image))
-  <meta name="twitter:image content="{{ Vite::image('og-image.png') }}" />
+  <meta name="twitter:image" content="{{ Vite::image('og-image.png') }}" />
 @endif
