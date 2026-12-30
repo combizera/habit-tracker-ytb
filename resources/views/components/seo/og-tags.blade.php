@@ -8,7 +8,7 @@
   <meta property="og:description" content="{{ config('app.name') }}" />
 @endif
 
-@if (!empty($image))
+@if (empty($image))
   <meta property="og:image" content="{{ Vite::image('og-image.png') }}" />
 @else
   <meta property="og:image" content="{{ Storage::url($image) }}" />
