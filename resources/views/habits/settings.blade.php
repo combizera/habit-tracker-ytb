@@ -13,8 +13,8 @@
           @forelse($habits as $item)
             <li class="flex gap-2 items-center justify-between w-full">
               {{-- ITEM --}}
-              <div class="habit-shadow-lg p-2 bg-[#FFDAAC] w-full">
-                <p class="font-bold text-lg">
+              <div class="habit-shadow-lg p-2 bg-[#FFDAAC] w-full min-w-0">
+                <p class="font-bold text-lg wrap-anywhere">
                   {{ $item->name }}
                 </p>
               </div>
@@ -28,14 +28,26 @@
               </a>
 
               {{-- DELETE --}}
-              <form action="{{ route('habits.destroy', $item) }}" method="POST">
-                @csrf
-                @method('DELETE')
+              <button
+                type="button"
+                data-dialog-open="delete-habit-{{ $item->id }}"
+                aria-haspopup="dialog"
+                aria-label="Excluir {{ $item->name }}"
+                class="habit-shadow-lg bg-red-500 text-white p-1 md:p-2 hover:opacity-50 cursor-pointer"
+              >
+                <x-icons.trash />
+              </button>
 
-                <button type="submit" class="habit-shadow-lg bg-red-500 text-white p-1 md:p-2 hover:opacity-50 cursor-pointer">
-                  <x-icons.trash />
-                </button>
-              </form>
+              <x-confirm-dialog
+                id="delete-habit-{{ $item->id }}"
+                :title="'Excluir “'.$item->name.'”?'"
+                :action="route('habits.destroy', $item)"
+                confirm="Excluir hábito"
+              >
+                <p>
+                  Todo o histórico desse hábito também será apagado. Não dá para desfazer.
+                </p>
+              </x-confirm-dialog>
             </li>
           @empty
             <p>

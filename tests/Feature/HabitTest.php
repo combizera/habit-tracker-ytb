@@ -59,6 +59,17 @@ test('a user removes a habit and its logs', function () {
     $this->assertDatabaseEmpty('habit_logs');
 });
 
+test('the settings page asks before it removes a habit', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler & "reler"']);
+
+    $this->get('/dashboard/habits/configurar')
+        ->assertOk()
+        ->assertSee("data-dialog-open=\"delete-habit-{$habit->id}\"", false)
+        ->assertSee("<dialog\n  id=\"delete-habit-{$habit->id}\"", false)
+        ->assertSee('Excluir “Ler & "reler"”?')
+        ->assertSee('Todo o histórico desse hábito também será apagado. Não dá para desfazer.');
+});
+
 test('a user cannot touch the habit of another user', function (string $method, string $suffix) {
     $habit = User::factory()->create()->habits()->create(['name' => 'Nadar']);
 
