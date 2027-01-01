@@ -46,6 +46,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'onboarded_at' => 'datetime',
+            'email_verified_at' => 'datetime',
         ];
     }
 
@@ -55,6 +56,20 @@ class User extends Authenticatable
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value): string => Str::lower($value));
+    }
+
+    /**
+     * For who just proved to own the email: whoever had access before loses it, in every device.
+     */
+    public function takeOver(string $password): void
+    {
+        $this->forceFill([
+            'password' => $password,
+            'email_verified_at' => now(),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $this->tokens()->delete();
     }
 
     /**

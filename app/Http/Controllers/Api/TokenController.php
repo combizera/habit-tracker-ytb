@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\SavePassword;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\SavePasswordRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -16,11 +17,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class TokenController extends Controller
 {
-    public function register(RegisterRequest $request): JsonResponse
+    public function register(SavePasswordRequest $request, SavePassword $savePassword): JsonResponse
     {
-        $user = User::query()->create($request->safe()->only(['name', 'email', 'password']));
+        $user = $savePassword->execute(...$request->safe()->only(['email', 'name', 'password']) + ['name' => null]);
 
-        return $this->signedIn($request, $user, 'Sua conta foi criada.');
+        return $this->signedIn($request, $user, $user->wasRecentlyCreated ? 'Sua conta foi criada.' : 'Senha nova salva.');
     }
 
     public function login(LoginRequest $request): JsonResponse

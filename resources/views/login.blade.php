@@ -33,6 +33,10 @@
         >
           Entrar
         </button>
+
+        <a href="{{ route('password.forgot') }}" class="flex items-center justify-center min-h-11 underline hover:no-underline">
+          Esqueci minha senha
+        </a>
       </form>
 
       <p class="text-center">

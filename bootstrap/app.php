@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // First of all, to also reach the errors that happen before a route is found
         $middleware->prepend(AddSuccessToApi::class);
+        // A new password signs out the other devices
+        $middleware->authenticateSessions();
         $middleware->redirectUsersTo(fn () => route('habits.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

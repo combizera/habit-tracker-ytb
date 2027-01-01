@@ -4,33 +4,55 @@ declare(strict_types=1);
 
 use App\Models\Habit;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 
-beforeEach(function () {
-    $this->data = [
-        'name' => 'Ana', 'email' => 'Ana@Example.com', 'password' => 'secret-password', 'password_confirmation' => 'secret-password',
-    ];
-});
+test('a person creates an account with the code of the email and is already signed in', function () {
+    Mail::fake();
 
-test('a person creates an account and is already signed in', function () {
-    $response = $this->postJson('/api/v1/register', $this->data)->assertCreated()
-        ->assertJsonStructure(['success', 'message', 'token', 'data'])
+    $this->postJson('/api/v1/email-code', ['email' => 'Ana@Example.com'])->assertOk()
+        ->assertExactJson(['success' => true, 'message' => 'Código enviado.']);
+    $code = sentCode('ana@example.com');
+
+    $this->postJson('/api/v1/email-code/check', ['email' => 'ana@example.com', 'code' => $code])->assertOk()
+        ->assertExactJson(['success' => true, 'data' => ['has_account' => false]]);
+
+    $response = $this->postJson('/api/v1/register', [
+        'name' => 'Ana', 'email' => 'ana@example.com', 'code' => $code, 'password' => 'secret-password', 'password_confirmation' => 'secret-password',
+    ])->assertCreated()
+        ->assertJsonPath('message', 'Sua conta foi criada.')
         ->assertJsonPath('data', ['id' => User::sole()->id, 'name' => 'Ana', 'email' => 'ana@example.com', 'needs_onboarding' => true]);
 
     $this->withToken($response->json('token'))->getJson('/api/v1/account')->assertOk()
         ->assertExactJson(['success' => true, 'data' => $response->json('data')]);
 });
 
-test('an invalid sign up is refused in portuguese', function (array $change, string $field, string $message) {
-    User::factory()->create(['email' => 'bia@example.com']);
+test('who has an account changes the password with the code, and the old tokens end', function () {
+    $user = User::factory()->create(['email' => 'ana@example.com', 'name' => 'Ana Souza']);
+    $user->createToken('app');
+    $data = signUp();
+    unset($data['name']);
 
-    $this->postJson('/api/v1/register', [...$this->data, ...$change])->assertUnprocessable()
+    $this->postJson('/api/v1/email-code/check', $data)->assertOk()->assertJsonPath('data.has_account', true);
+    $this->postJson('/api/v1/register', $data)->assertCreated()
+        ->assertJsonPath('message', 'Senha nova salva.')
+        ->assertJsonPath('data.name', 'Ana Souza');
+
+    $this->assertDatabaseCount('personal_access_tokens', 1);
+    $this->postJson('/api/v1/login', ['email' => 'ana@example.com', 'password' => 'password'])->assertUnauthorized();
+    $this->postJson('/api/v1/login', ['email' => 'ana@example.com', 'password' => 'secret-password'])->assertCreated();
+});
+
+test('an invalid sign up is refused in portuguese', function (array $change, string $field, string $message) {
+    $this->postJson('/api/v1/register', signUp($change))->assertUnprocessable()
         ->assertJsonPath('success', false)
         ->assertJsonValidationErrors([$field => $message]);
 
-    $this->assertDatabaseCount('users', 1);
+    $this->assertDatabaseEmpty('users');
 })->with([
-    'email in use' => [['email' => 'BIA@example.com'], 'email', 'O e-mail já está em uso.'],
+    'wrong code' => [['code' => '000000'], 'code', 'Código errado ou vencido. Confira o e-mail mais recente ou peça outro código.'],
+    'no code' => [['code' => null], 'code', 'Digite o código que enviamos.'],
+    'no name' => [['name' => ''], 'name', 'O campo nome é obrigatório.'],
     'email too long' => [['email' => str_repeat('a', 60).'@'.str_repeat(str_repeat('b', 60).'.', 4).'com'], 'email', 'O e-mail deve ter no máximo 255 caracteres.'],
     'other confirmation' => [['password_confirmation' => 'another'], 'password', 'As senhas não coincidem.'],
     'password is a list' => [
@@ -38,12 +60,17 @@ test('an invalid sign up is refused in portuguese', function (array $change, str
     ],
 ]);
 
-test('the sign up has a limit of attempts', function () {
-    foreach (range(1, 10) as $ignored) {
-        $this->postJson('/api/v1/register')->assertUnprocessable();
-    }
+test('without the right code nobody finds out if an email has an account', function () {
+    Mail::fake();
+    User::factory()->create(['email' => 'ana@example.com']);
 
-    $this->postJson('/api/v1/register', $this->data)->assertTooManyRequests()->assertJsonPath('success', false);
+    $answers = collect(['ana@example.com', 'bia@example.com'])->map(fn (string $email): array => [
+        $this->postJson('/api/v1/email-code', ['email' => $email])->json(),
+        $this->postJson('/api/v1/email-code/check', ['email' => $email, 'code' => '000000'])->json(),
+        $this->postJson('/api/v1/register', ['email' => $email, 'code' => '000000', 'password' => 'secret-password', 'password_confirmation' => 'secret-password'])->json(),
+    ]);
+
+    expect($answers[0])->toBe($answers[1]);
 });
 
 test('the login says who entered, and extra fields do not break it', function () {

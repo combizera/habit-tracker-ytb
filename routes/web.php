@@ -15,7 +15,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:login')->name('auth.login');
     Route::get('/cadastro', [RegisterController::class, 'index'])->name('register');
-    Route::post('/cadastro', [RegisterController::class, 'store'])->middleware('throttle:register')->name('auth.register');
+    Route::get('/esqueci-minha-senha', [RegisterController::class, 'forgot'])->name('password.forgot');
+
+    // EMAIL, CODE AND PASSWORD
+    Route::post('/codigo', [RegisterController::class, 'sendCode'])->middleware('throttle:email-code')->name('code.send');
+    Route::get('/codigo', [RegisterController::class, 'code'])->name('code.show');
+    Route::post('/codigo/conferir', [RegisterController::class, 'checkCode'])->middleware('throttle:register')->name('code.check');
+    Route::get('/senha', [RegisterController::class, 'password'])->name('password.create');
+    Route::post('/senha', [RegisterController::class, 'savePassword'])->middleware('throttle:register')->name('password.store');
 });
 
 // OAUTH

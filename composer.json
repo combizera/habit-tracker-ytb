@@ -13,7 +13,8 @@
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.24",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "resend/resend-php": "^1.23"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.0",

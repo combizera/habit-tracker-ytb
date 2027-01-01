@@ -113,7 +113,7 @@ test('the history has the done days of the year, in order', function () {
 
 test('a year out of range is not found', function (string $year) {
     $this->getJson("/api/v1/history/{$year}")->assertNotFound();
-    $this->get("/dashboard/habits/historico/{$year}")->assertNotFound();
+    $this->actingAs($this->user, 'web')->get("/dashboard/habits/historico/{$year}")->assertNotFound();
 })->with(['2024', '2027', 'abc']);
 
 test('the day and the history make few queries, whatever the number of habits', function (string $uri) {

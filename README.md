@@ -12,6 +12,8 @@ Sistema de acompanhamento de hábitos simples e eficiente para ajudar você a mo
 3. Rode `composer setup`.
 4. Rode `composer dev` e abra http://localhost:8000.
 
+Os e-mails vão para `storage/logs/laravel.log`: é lá que está o código para criar uma conta.
+
 O login social pede um app no GitHub e outro no Google, com o retorno em `APP_URL/auth/github/callback` e `APP_URL/auth/google/callback`.
 
 ## Testes
@@ -29,7 +31,9 @@ depois de 90 dias sem uso.
 
 | Método | Rota | O que faz | Resposta |
 |---|---|---|---|
-| `POST` | `/register` | cria a conta com `name`, `email`, `password` e `password_confirmation` | `201` |
+| `POST` | `/email-code` | envia um código para o `email` | `200` |
+| `POST` | `/email-code/check` | confere `email` e `code`, e diz em `has_account` se a conta já existe | `200` |
+| `POST` | `/register` | com `email`, `code`, `password` e `password_confirmation`, cria a conta (pede também `name`) ou troca a senha de quem já tem | `201` |
 | `POST` | `/login` | entra com `email` e `password` | `201` |
 | `POST` | `/logout` | remove o token usado | `200` |
 | `POST` | `/logout-all` | remove todos os tokens da pessoa | `200` |
@@ -94,10 +98,11 @@ hábito:
 ```
 
 Erros têm `success: false` e `message`: `401` sem token válido, `403` hábito de outra pessoa, `404` não
-existe, `422` dados recusados (com `errors` por campo) e `429` mais de 120 chamadas por
-minuto.
+existe, `422` dados recusados (com `errors` por campo) e `429` chamadas demais.
 
 ## Produção
 Sessão em cookie, cache em arquivo e fila `sync`. Assim, só as páginas que leem hábitos acordam o banco, e não é preciso worker nem agendador.
+
+Os e-mails saem pelo Resend, com `MAIL_MAILER=resend`, `RESEND_API_KEY` e `MAIL_FROM_ADDRESS` de um domínio verificado. Sem isso ninguém consegue criar conta.
 
 Comando de deploy: `php artisan migrate --force`.
