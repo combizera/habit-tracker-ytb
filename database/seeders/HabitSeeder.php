@@ -13,6 +13,7 @@ class HabitSeeder extends Seeder
      */
     public function run(): void
     {
-        Habit::factory()->count(3)->create();
+        // Older than every log of HabitLogSeeder
+        Habit::factory()->count(3)->create(['created_at' => now()->subDays(31)]);
     }
 }

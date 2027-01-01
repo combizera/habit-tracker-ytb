@@ -7,8 +7,11 @@ use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -20,13 +23,18 @@ class HabitController extends Controller
 
     public function index(): View
     {
-        $habits = $this->alphabetically(
-            Auth::user()->habits()->with('habitLogs')->get()
-        );
+        return $this->showDay(Carbon::today());
+    }
 
-        $today = Carbon::today();
+    public function day(string $date): View|RedirectResponse
+    {
+        abort_unless(Carbon::canBeCreatedFromFormat($date, 'Y-m-d'), 404);
 
-        return view('dashboard', compact('habits', 'today'));
+        $day = Carbon::createFromFormat('!Y-m-d', $date);
+
+        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::firstOpenDay(), Carbon::today()), 404);
+
+        return $day->isToday() ? to_route('habits.index') : $this->showDay($day);
     }
 
     /**
@@ -131,6 +139,23 @@ class HabitController extends Controller
         );
 
         return view('habits.history', compact('habits', 'selectedYear', 'avaliableYears'));
+    }
+
+    private function showDay(Carbon $day): View
+    {
+        $week = Auth::user()->habits()
+            ->with(['habitLogs' => fn ($query) => $query->where('completed_at', '>=', Habit::firstOpenDay()->toDateString())])
+            ->get();
+
+        $habits = $this->alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
+
+        // The arrow stops where there is nothing else to see
+        $hasPreviousDay = collect(CarbonPeriod::create(Habit::firstOpenDay(), $day->copy()->subDay()))
+            ->contains(fn (CarbonInterface $previous): bool => $week->contains(
+                fn (Habit $habit): bool => $habit->isOpenOn(Carbon::instance($previous))
+            ));
+
+        return view('dashboard', compact('habits', 'day', 'hasPreviousDay'));
     }
 
     /**
