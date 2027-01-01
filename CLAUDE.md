@@ -106,7 +106,7 @@ delivering, use the screen as a person would, on desktop and on a phone.
 - **Long text never breaks the layout.** Check at 375px.
 - **Empty screens say what to do next.**
 - **Done looks like a win, never like something disabled:** filled with orange, the
-  color of a done day in the history. No strikethrough, no faded text.
+  color of a done day in the history, with a black line over the name. No faded text.
 - **Keep the visual identity:** orange, black borders and hard shadows
   (`habit-shadow-lg`, `habit-btn`).
 

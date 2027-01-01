@@ -25,7 +25,7 @@
                   @checked($item->wasCompletedOn($today))
                 />
                 <span class="font-bold text-lg min-w-0 wrap-anywhere">
-                  {{ $item->name }}
+                  <span class="habit-card-name">{{ $item->name }}</span>
                 </span>
               </label>
             </form>

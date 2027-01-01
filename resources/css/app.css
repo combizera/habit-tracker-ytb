@@ -52,6 +52,16 @@
   background-size: 100% 100%;
 }
 
+/* The line is a background, so it can be drawn from left to right, one text line after the other */
+.habit-card-name {
+  background: linear-gradient(#000, #000) no-repeat 0 55% / 0% 2px;
+  transition: background-size .35s ease-out;
+}
+
+.habit-card:has(:checked) .habit-card-name {
+  background-size: 100% 2px;
+}
+
 .toast {
   animation: toast-in .2s ease-out;
 }
@@ -65,6 +75,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .habit-card,
+  .habit-card-name,
   .habit-card input[type=checkbox],
   .toast {
     animation: none;
