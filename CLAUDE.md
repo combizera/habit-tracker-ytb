@@ -97,6 +97,8 @@ delivering, use the screen as a person would, on desktop and on a phone.
   refuses, the screen goes back and says why.
 - **A saved action confirms with a toast** (`showToast`), one at a time, never over
   the menu.
+- **What is clicked many times in a row never moves:** arrows and lists keep their
+  place when the text beside them changes.
 - **The whole item is clickable,** not only its checkbox or icon.
 - **Interactive elements show it:** `cursor-pointer` and a hover state.
 - **Everything works with the keyboard.** A button with only an icon has an

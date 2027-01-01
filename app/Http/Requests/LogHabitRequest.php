@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\Habit;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LogHabitRequest extends FormRequest
@@ -19,7 +20,7 @@ class LogHabitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Habit::FIRST_DAY, 'before_or_equal:today'],
             'completed' => ['required', 'boolean'],
         ];
     }

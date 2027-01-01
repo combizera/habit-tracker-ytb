@@ -13,7 +13,7 @@ test('guests are sent to the login page', function (string $uri) {
     auth()->logout();
 
     $this->get($uri)->assertRedirect(route('login'));
-})->with(['/dashboard/habits', '/dashboard/habits/configurar', '/dashboard/habits/historico']);
+})->with(['/dashboard/habits', '/dashboard/habits/dia/2026-03-10', '/dashboard/habits/configurar', '/dashboard/habits/historico']);
 
 test('the pages list only the habits of the user', function (string $uri) {
     $this->user->habits()->create(['name' => 'Ler']);
@@ -114,6 +114,45 @@ test('a page left open marks the day it shows, not the day of the click', functi
     expect(HabitLog::query()->sole()->completed_at)->toBe('2026-03-10');
 });
 
+test('a past day shows and saves its own marks', function () {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-08', 'completed' => true])->assertNoContent();
+
+    $done = fn (string $uri) => $this->get($uri)->assertOk()->viewData('habits')->sole()->habitLogs->count();
+    expect($done('/dashboard/habits/dia/2026-03-08'))->toBe(1)
+        ->and($done('/dashboard/habits/dia/2026-03-09'))->toBe(0)
+        ->and($done('/dashboard/habits'))->toBe(0);
+
+    $this->get('/dashboard/habits/dia/2026-03-08')->assertSee('name="date" value="2026-03-08"', false);
+});
+
+test('the arrows go one day at a time, never to the future', function () {
+    $this->travelTo('2026-03-10');
+
+    $this->get('/dashboard/habits')
+        ->assertSee(route('habits.day', '2026-03-09'))->assertDontSee('Próximo dia')->assertDontSee('Voltar para hoje');
+    $this->get('/dashboard/habits/dia/2026-03-09')
+        ->assertSee('Ontem')->assertSee(route('habits.day', '2026-03-08'))->assertSee('Próximo dia')
+        ->assertDontSee('dia/2026-03-10')->assertSee('Voltar para hoje');
+    $this->get('/dashboard/habits/dia/2025-12-31')
+        ->assertSee('31 de dezembro de 2025')->assertSee(route('habits.day', '2026-01-01'));
+    $this->get('/dashboard/habits/dia/2025-01-01')->assertOk()->assertDontSee('Dia anterior');
+});
+
+test('the address of today goes to the main page', function () {
+    $this->travelTo('2026-03-10');
+
+    $this->get('/dashboard/habits/dia/2026-03-10')->assertRedirect(route('habits.index'));
+});
+
+test('a day out of range or that does not exist is not found', function (string $date) {
+    $this->travelTo('2026-03-10');
+
+    $this->get("/dashboard/habits/dia/{$date}")->assertNotFound();
+})->with(['2026-03-11', '2024-12-31', '2026-02-30', '2026-13-01', 'ontem']);
+
 test('unmarking a day keeps the other days and the other habits', function () {
     $this->travelTo('2026-03-10');
     [$read, $run] = [$this->user->habits()->create(['name' => 'Ler']), $this->user->habits()->create(['name' => 'Correr'])];
@@ -136,6 +175,7 @@ test('a log with an invalid day or state is refused', function (array $data, str
     $this->assertDatabaseEmpty('habit_logs');
 })->with([
     'future' => [['date' => '2026-03-11', 'completed' => true], 'date'],
+    'before the history' => [['date' => '2024-12-31', 'completed' => true], 'date'],
     'not a day' => [['date' => '2026-02-30', 'completed' => true], 'date'],
     'no day' => [['completed' => true], 'date'],
     'no state' => [['date' => '2026-03-10'], 'completed'],

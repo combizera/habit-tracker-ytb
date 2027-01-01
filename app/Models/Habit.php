@@ -12,6 +12,9 @@ class Habit extends Model
 {
     use HasFactory;
 
+    /** The history starts here, so no day before it can be seen or marked. */
+    public const string FIRST_DAY = '2025-01-01';
+
     protected $fillable = [
         'user_id',
         'name',

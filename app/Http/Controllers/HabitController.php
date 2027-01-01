@@ -9,6 +9,7 @@ use App\Models\Habit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -20,13 +21,18 @@ class HabitController extends Controller
 
     public function index(): View
     {
-        $habits = $this->alphabetically(
-            Auth::user()->habits()->with('habitLogs')->get()
-        );
+        return $this->showDay(Carbon::today());
+    }
 
-        $today = Carbon::today();
+    public function day(string $date): View|RedirectResponse
+    {
+        abort_unless(Carbon::canBeCreatedFromFormat($date, 'Y-m-d'), 404);
 
-        return view('dashboard', compact('habits', 'today'));
+        $day = Carbon::createFromFormat('!Y-m-d', $date);
+
+        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::FIRST_DAY, Carbon::today()), 404);
+
+        return $day->isToday() ? to_route('habits.index') : $this->showDay($day);
     }
 
     /**
@@ -115,7 +121,7 @@ class HabitController extends Controller
     public function history(?int $year = null): View
     {
         $selectedYear = $year ?? Carbon::now()->year;
-        $avaliableYears = range(2025, Carbon::now()->year);
+        $avaliableYears = range(Carbon::parse(Habit::FIRST_DAY)->year, Carbon::now()->year);
 
         if(!in_array($selectedYear, $avaliableYears)) {
             abort(404, 'Ano inválido.');
@@ -131,6 +137,17 @@ class HabitController extends Controller
         );
 
         return view('habits.history', compact('habits', 'selectedYear', 'avaliableYears'));
+    }
+
+    private function showDay(Carbon $day): View
+    {
+        $habits = $this->alphabetically(
+            Auth::user()->habits()
+                ->with(['habitLogs' => fn ($query) => $query->where('completed_at', $day->toDateString())])
+                ->get()
+        );
+
+        return view('dashboard', compact('habits', 'day'));
     }
 
     /**
