@@ -7,6 +7,8 @@ use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -141,13 +143,19 @@ class HabitController extends Controller
 
     private function showDay(Carbon $day): View
     {
-        $habits = $this->alphabetically(
-            Auth::user()->habits()
-                ->with(['habitLogs' => fn ($query) => $query->where('completed_at', $day->toDateString())])
-                ->get()
-        );
+        $week = Auth::user()->habits()
+            ->with(['habitLogs' => fn ($query) => $query->where('completed_at', '>=', Habit::firstOpenDay()->toDateString())])
+            ->get();
 
-        return view('dashboard', compact('habits', 'day'));
+        $habits = $this->alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
+
+        // The arrow stops where there is nothing else to see
+        $hasPreviousDay = collect(CarbonPeriod::create(Habit::firstOpenDay(), $day->copy()->subDay()))
+            ->contains(fn (CarbonInterface $previous): bool => $week->contains(
+                fn (Habit $habit): bool => $habit->isOpenOn(Carbon::instance($previous))
+            ));
+
+        return view('dashboard', compact('habits', 'day', 'hasPreviousDay'));
     }
 
     /**

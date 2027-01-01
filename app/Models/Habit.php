@@ -35,6 +35,17 @@ class Habit extends Model
         return Carbon::today()->subDays(self::DAYS_BACK);
     }
 
+    /**
+     * A habit does not exist before the day it was created. A day that already has a mark stays open,
+     * and so does a habit without a creation date, which an import can bring.
+     */
+    public function isOpenOn(Carbon $day): bool
+    {
+        return $this->created_at === null
+            || $day->gte($this->created_at->copy()->startOfDay())
+            || $this->wasCompletedOn($day);
+    }
+
     public function wasCompletedOn(Carbon $date): bool
     {
         return $this->habitLogs

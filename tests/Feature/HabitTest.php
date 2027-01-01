@@ -103,9 +103,8 @@ test('a habit is marked and unmarked, and repeating the request changes nothing'
 });
 
 test('a page left open marks the day it shows, not the day of the click', function () {
-    $habit = $this->user->habits()->create(['name' => 'Ler']);
-
     $this->travelTo('2026-03-10 23:59:00');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
     $this->get('/dashboard/habits')->assertSee('name="date" value="2026-03-10"', false);
 
     $this->travelTo('2026-03-11 00:01:00');
@@ -115,20 +114,23 @@ test('a page left open marks the day it shows, not the day of the click', functi
 });
 
 test('a past day shows and saves its own marks', function () {
-    $this->travelTo('2026-03-10');
+    $this->travelTo('2026-03-01');
     $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $this->travelTo('2026-03-10');
 
     $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-08', 'completed' => true])->assertNoContent();
 
-    $done = fn (string $uri) => $this->get($uri)->assertOk()->viewData('habits')->sole()->habitLogs->count();
-    expect($done('/dashboard/habits/dia/2026-03-08'))->toBe(1)
-        ->and($done('/dashboard/habits/dia/2026-03-09'))->toBe(0)
-        ->and($done('/dashboard/habits'))->toBe(0);
+    $isMarked = fn (string $uri): bool => preg_match('/<input\s+type="checkbox"[^>]*\schecked/', $this->get($uri)->assertOk()->getContent()) === 1;
+    expect($isMarked('/dashboard/habits/dia/2026-03-08'))->toBeTrue()
+        ->and($isMarked('/dashboard/habits/dia/2026-03-09'))->toBeFalse()
+        ->and($isMarked('/dashboard/habits'))->toBeFalse();
 
     $this->get('/dashboard/habits/dia/2026-03-08')->assertSee('name="date" value="2026-03-08"', false);
 });
 
 test('the arrows go one day at a time, never to the future', function () {
+    $this->travelTo('2026-03-01');
+    $this->user->habits()->create(['name' => 'Ler']);
     $this->travelTo('2026-03-10');
 
     $this->get('/dashboard/habits')
@@ -149,8 +151,9 @@ test('a day of another year shows the year', function () {
 });
 
 test('the last seven days can be marked', function () {
-    $this->travelTo('2026-03-10');
+    $this->travelTo('2026-03-01');
     $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $this->travelTo('2026-03-10');
 
     $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-03', 'completed' => true])->assertNoContent();
 
@@ -168,6 +171,57 @@ test('a day out of range or that does not exist is not found', function (string 
 
     $this->get("/dashboard/habits/dia/{$date}")->assertNotFound();
 })->with(['2026-03-11', '2026-03-02', '2026-02-30', '2026-13-01', 'ontem']);
+
+test('a habit does not appear and cannot be marked before the day it was created', function () {
+    $this->travelTo('2026-03-08 23:30:00');
+    $this->user->habits()->create(['name' => 'Correr']);
+    $this->travelTo('2026-03-10 09:00:00');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->get('/dashboard/habits')->assertSee('Ler')->assertSee('Correr');
+    $this->get('/dashboard/habits/dia/2026-03-09')->assertDontSee('Ler')->assertSee('Correr');
+    $this->get('/dashboard/habits/dia/2026-03-08')->assertSee('Correr');
+    $this->get('/dashboard/habits/dia/2026-03-07')->assertDontSee('Correr')->assertSee('Você ainda não tinha hábitos neste dia');
+
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-09', 'completed' => true])
+        ->assertUnprocessable()->assertJsonValidationErrors('date');
+    $this->assertDatabaseEmpty('habit_logs');
+});
+
+test('the arrow does not go back to days without habits', function () {
+    $this->travelTo('2026-03-10');
+    $this->get('/dashboard/habits')->assertDontSee('Dia anterior');
+
+    $this->travelTo('2026-03-08');
+    $this->user->habits()->create(['name' => 'Ler']);
+    $this->get('/dashboard/habits')->assertDontSee('Dia anterior');
+
+    $this->travelTo('2026-03-10');
+    $this->get('/dashboard/habits')->assertSee('Dia anterior');
+    $this->get('/dashboard/habits/dia/2026-03-09')->assertSee('Dia anterior');
+    $this->get('/dashboard/habits/dia/2026-03-08')->assertDontSee('Dia anterior');
+});
+
+test('a habit without a creation date can be used on every open day', function () {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    Habit::query()->whereKey($habit->id)->update(['created_at' => null]);
+
+    $this->get('/dashboard/habits')->assertOk()->assertSee('Ler');
+    $this->get('/dashboard/habits/dia/2026-03-03')->assertOk()->assertSee('Ler');
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-03', 'completed' => true])->assertNoContent();
+});
+
+test('a mark older than the habit stays visible and can be removed', function () {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => '2026-03-09']);
+
+    $this->get('/dashboard/habits/dia/2026-03-09')->assertSee('Ler');
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-09', 'completed' => false])->assertNoContent();
+
+    $this->assertDatabaseEmpty('habit_logs');
+});
 
 test('unmarking a day keeps the other days and the other habits', function () {
     $this->travelTo('2026-03-10');

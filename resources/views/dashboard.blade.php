@@ -12,7 +12,7 @@
       <div class="flex gap-3 items-center mt-8 w-full">
         <x-day-arrow
           label="Dia anterior"
-          :href="$day->gt(App\Models\Habit::firstOpenDay()) ? route('habits.day', $day->copy()->subDay()->toDateString()) : null"
+          :href="$hasPreviousDay ? route('habits.day', $day->copy()->subDay()->toDateString()) : null"
         >
           <x-icons.chevron-left />
         </x-day-arrow>
@@ -64,7 +64,7 @@
           </li>
         @empty
           <p>
-            Ainda não tem nenhum hábito cadastrado
+            {{ $day->isToday() ? 'Ainda não tem nenhum hábito cadastrado' : 'Você ainda não tinha hábitos neste dia' }}
           </p>
         @endforelse
       </ul>

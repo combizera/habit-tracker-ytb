@@ -53,6 +53,9 @@ it with `DB_*` exported.
   date"), not "toggle".
 - **Dates:** `completed_at` is a date without time, one row per habit and day. The
   app timezone is `America/Sao_Paulo`.
+- **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear
+  and cannot be marked before that. Days up to `Habit::DAYS_BACK` can be marked; older
+  ones belong to the future calendar.
 
 ## Conventions
 
@@ -88,6 +91,11 @@ it with `DB_*` exported.
 
 Every interaction must feel right, even when the task does not ask for it. Before
 delivering, use the screen as a person would, on desktop and on a phone.
+
+**Think critically before delivering.** Look for what the request did not say: a new
+account, something created today, old or incomplete data, an empty list, the turn of
+the day, a slow connection, two clicks. Handle the case or raise it, never wait for the
+owner to find it.
 
 - **Dialogs** use `confirm-dialog`. They close with "Cancelar", with Esc and with a
   click outside. They open with no button highlighted, and give the focus back to
