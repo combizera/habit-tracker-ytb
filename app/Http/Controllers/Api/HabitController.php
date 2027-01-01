@@ -9,9 +9,9 @@ use App\Http\Requests\HabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Http\Resources\HabitResource;
 use App\Models\Habit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
 
 /** The routes authorize the habit, before the data is validated. */
 class HabitController extends Controller
@@ -38,10 +38,10 @@ class HabitController extends Controller
         return new HabitResource($habit);
     }
 
-    public function destroy(Habit $habit): Response
+    public function destroy(Habit $habit): JsonResponse
     {
         $habit->delete();
 
-        return response()->noContent();
+        return new JsonResponse(['message' => 'Hábito removido com sucesso!']);
     }
 }

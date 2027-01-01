@@ -60,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $message = 'Muitas tentativas. Tente de novo em um minuto.';
 
         return $request->is('api/*')
-            ? response()->json(['message' => $message, 'success' => false], Response::HTTP_TOO_MANY_REQUESTS)
+            ? response()->json(['message' => $message], Response::HTTP_TOO_MANY_REQUESTS)
             : back()->withErrors(['email' => $message])->withInput($request->only('email', 'remember'));
     }
 

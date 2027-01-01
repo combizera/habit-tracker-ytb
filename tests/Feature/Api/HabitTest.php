@@ -25,7 +25,7 @@ test('the list has only the habits of the user, in alphabetical order', function
 });
 
 test('a new account has an empty list', function () {
-    $this->getJson('/api/v1/habits')->assertOk()->assertExactJson(['data' => []]);
+    $this->getJson('/api/v1/habits')->assertOk()->assertExactJson(['success' => true, 'data' => []]);
 });
 
 test('a habit is created for who is signed in', function () {
@@ -35,7 +35,7 @@ test('a habit is created for who is signed in', function () {
     $response = $this->postJson('/api/v1/habits', ['name' => 'Ler', 'user_id' => $other->id])->assertCreated();
 
     $habit = $this->user->habits()->sole();
-    $response->assertExactJson(['data' => [
+    $response->assertExactJson(['success' => true, 'data' => [
         'id' => $habit->id,
         'name' => 'Ler',
         'created_at' => '2027-01-01T22:30:00-03:00',
@@ -79,7 +79,9 @@ test('a habit is deleted with its marks', function () {
     $habit = $this->user->habits()->create(['name' => 'Ler']);
     $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => '2027-01-01']);
 
-    $this->deleteJson("/api/v1/habits/{$habit->id}")->assertNoContent();
+    $this->deleteJson("/api/v1/habits/{$habit->id}")
+        ->assertOk()
+        ->assertExactJson(['success' => true, 'message' => 'Hábito removido com sucesso!']);
 
     $this->assertDatabaseEmpty('habits');
     $this->assertDatabaseEmpty('habit_logs');
@@ -97,7 +99,7 @@ test('the habit of another person cannot be touched', function (string $method) 
 test('a habit that does not exist is not found, and the answer hides the code', function (string $id) {
     $this->getJson("/api/v1/habits/{$id}")
         ->assertNotFound()
-        ->assertExactJson(['message' => 'Não encontrado.']);
+        ->assertExactJson(['success' => false, 'message' => 'Não encontrado.']);
 })->with(['999', 'abc', '99999999999999999999']);
 
 test('each person has a limit of requests', function () {

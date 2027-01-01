@@ -7,7 +7,7 @@ beforeEach(function () {
 });
 
 test('the ping answers', function () {
-    $this->getJson('/api/ping')->assertOk()->assertExactJson(['message' => 'pong']);
+    $this->getJson('/api/ping')->assertOk()->assertExactJson(['success' => true, 'message' => 'pong']);
 });
 
 test('the right password returns a token that works', function () {

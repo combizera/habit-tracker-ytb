@@ -35,15 +35,15 @@ cabeçalho `Authorization: Bearer <token>` das outras chamadas.
 | `POST` | `/habits` | cria um hábito com `name` | `201` |
 | `GET` | `/habits/{id}` | mostra um hábito | `200` |
 | `PUT` ou `PATCH` | `/habits/{id}` | troca o `name` | `200` |
-| `DELETE` | `/habits/{id}` | exclui o hábito e as marcações dele | `204` |
+| `DELETE` | `/habits/{id}` | exclui o hábito e as marcações dele | `200` |
 
-Um hábito vem dentro de `data`:
+Toda resposta tem `success`. Um hábito vem dentro de `data`:
 
 ```json
-{ "data": { "id": 1, "name": "Ler", "created_at": "2027-01-01T22:30:00-03:00" } }
+{ "success": true, "data": { "id": 1, "name": "Ler", "created_at": "2027-01-01T22:30:00-03:00" } }
 ```
 
-Erros trazem `message`: `401` sem token válido, `403` hábito de outra pessoa, `404` não
+Erros têm `success: false` e `message`: `401` sem token válido, `403` hábito de outra pessoa, `404` não
 existe, `422` dados recusados (com `errors` por campo) e `429` mais de 120 chamadas por
 minuto.
 

@@ -16,8 +16,7 @@ class TokenController extends Controller
 
         if(!Auth::attempt($credentials)){
             return new JsonResponse([
-                'message' => 'Invalid credentials',
-                'success' => false,
+                'message' => 'E-mail ou senha incorretos.',
             ], 401);
         }
 
@@ -26,8 +25,7 @@ class TokenController extends Controller
         $token = $loggedUser->createToken('auth');
 
         return new JsonResponse([
-            'message' => 'Logged in successfully',
-            'success' => true,
+            'message' => 'Você entrou na sua conta.',
             'token' => $token->plainTextToken,
         ], 201);
     }
@@ -37,8 +35,7 @@ class TokenController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return new JsonResponse([
-            'message' => 'Logged out successfully',
-            'success' => true,
+            'message' => 'Você saiu da conta.',
         ], 200);
     }
 
@@ -47,8 +44,7 @@ class TokenController extends Controller
         $request->user()->tokens()->delete();
 
         return new JsonResponse([
-            'message' => 'Logged out successfully with all tokens',
-            'success' => true,
+            'message' => 'Você saiu da conta em todos os aparelhos.',
         ], 200);
     }
 }
