@@ -11,8 +11,10 @@
 @endif
 
 {{-- FAVICON --}}
-<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
-<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link
+  rel="shortcut icon pre"
+  href="{{ asset('favicon.ico') }}"
+  type="image/x-icon" />
 
 {{-- CANONICAL TAG --}}
 {{-- TODO: deixar para na pag 404 não exibir isso --}}

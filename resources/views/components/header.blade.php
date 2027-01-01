@@ -7,8 +7,9 @@
       aria-label="Habit Tracker"
       class="flex items-center gap-3 font-bold"
     >
-      {{-- 2px for each pixel of the drawing (17x22), or it loses sharpness --}}
-      <x-icons.flame class="w-[34px] h-11 shrink-0 text-habit-orange" />
+      <span class="habit-shadow-lg size-11 shrink-0 flex items-center justify-center bg-[#FFEDD6]">
+        <x-icons.flame class="h-[30px] text-habit-orange" />
+      </span>
       {{-- On a phone it only fits where there is no other button --}}
       <span @class(['select-none', 'max-md:hidden' => ! Route::is('habits.*', 'account.*'), 'max-[359px]:hidden'])>
         Habit Tracker
