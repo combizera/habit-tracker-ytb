@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-test('every habit route needs a token, and always answers in json', function (string $method, string $uri) {
+test('every private route needs a token, and always answers in json', function (string $method, string $uri) {
     // Without the Accept header, which would redirect to the login page
     $this->call($method, $uri)->assertUnauthorized()->assertHeader('Content-Type', 'application/json');
 })->with([
@@ -17,6 +17,11 @@ test('every habit route needs a token, and always answers in json', function (st
     ['PUT', '/api/v1/habits/1/log'],
     ['GET', '/api/v1/days'],
     ['GET', '/api/v1/history'],
+    ['GET', '/api/v1/account'],
+    ['DELETE', '/api/v1/account'],
+    ['GET', '/api/v1/onboarding'],
+    ['POST', '/api/v1/onboarding'],
+    ['POST', '/api/v1/onboarding/skip'],
 ]);
 
 test('a token opens the habits, and stops when it is removed', function () {
