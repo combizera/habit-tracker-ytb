@@ -30,7 +30,7 @@ class HabitController extends Controller
 
         $day = Carbon::createFromFormat('!Y-m-d', $date);
 
-        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::FIRST_DAY, Carbon::today()), 404);
+        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::firstOpenDay(), Carbon::today()), 404);
 
         return $day->isToday() ? to_route('habits.index') : $this->showDay($day);
     }
@@ -121,7 +121,7 @@ class HabitController extends Controller
     public function history(?int $year = null): View
     {
         $selectedYear = $year ?? Carbon::now()->year;
-        $avaliableYears = range(Carbon::parse(Habit::FIRST_DAY)->year, Carbon::now()->year);
+        $avaliableYears = range(2025, Carbon::now()->year);
 
         if(!in_array($selectedYear, $avaliableYears)) {
             abort(404, 'Ano inválido.');

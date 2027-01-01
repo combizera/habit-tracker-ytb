@@ -12,8 +12,8 @@ class Habit extends Model
 {
     use HasFactory;
 
-    /** The history starts here, so no day before it can be seen or marked. */
-    public const string FIRST_DAY = '2025-01-01';
+    /** Enough for a forgotten day. Older days belong to the calendar. */
+    public const int DAYS_BACK = 7;
 
     protected $fillable = [
         'user_id',
@@ -28,6 +28,11 @@ class Habit extends Model
     public function habitLogs(): HasMany
     {
         return $this->hasMany(HabitLog::class);
+    }
+
+    public static function firstOpenDay(): Carbon
+    {
+        return Carbon::today()->subDays(self::DAYS_BACK);
     }
 
     public function wasCompletedOn(Carbon $date): bool

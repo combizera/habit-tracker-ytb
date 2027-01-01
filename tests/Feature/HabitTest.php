@@ -136,9 +136,25 @@ test('the arrows go one day at a time, never to the future', function () {
     $this->get('/dashboard/habits/dia/2026-03-09')
         ->assertSee('Ontem')->assertSee(route('habits.day', '2026-03-08'))->assertSee('Próximo dia')
         ->assertDontSee('dia/2026-03-10')->assertSee('Voltar para hoje');
+    $this->get('/dashboard/habits/dia/2026-03-04')->assertSee(route('habits.day', '2026-03-03'));
+    $this->get('/dashboard/habits/dia/2026-03-03')->assertOk()->assertDontSee('Dia anterior');
+});
+
+test('a day of another year shows the year', function () {
+    $this->travelTo('2026-01-02');
+
     $this->get('/dashboard/habits/dia/2025-12-31')
         ->assertSee('31 de dezembro de 2025')->assertSee(route('habits.day', '2026-01-01'));
-    $this->get('/dashboard/habits/dia/2025-01-01')->assertOk()->assertDontSee('Dia anterior');
+    $this->get('/dashboard/habits/dia/2026-01-01')->assertSee('01 de janeiro')->assertDontSee('janeiro de 2026');
+});
+
+test('the last seven days can be marked', function () {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-03', 'completed' => true])->assertNoContent();
+
+    expect(HabitLog::query()->sole()->completed_at)->toBe('2026-03-03');
 });
 
 test('the address of today goes to the main page', function () {
@@ -151,7 +167,7 @@ test('a day out of range or that does not exist is not found', function (string 
     $this->travelTo('2026-03-10');
 
     $this->get("/dashboard/habits/dia/{$date}")->assertNotFound();
-})->with(['2026-03-11', '2024-12-31', '2026-02-30', '2026-13-01', 'ontem']);
+})->with(['2026-03-11', '2026-03-02', '2026-02-30', '2026-13-01', 'ontem']);
 
 test('unmarking a day keeps the other days and the other habits', function () {
     $this->travelTo('2026-03-10');
@@ -175,7 +191,7 @@ test('a log with an invalid day or state is refused', function (array $data, str
     $this->assertDatabaseEmpty('habit_logs');
 })->with([
     'future' => [['date' => '2026-03-11', 'completed' => true], 'date'],
-    'before the history' => [['date' => '2024-12-31', 'completed' => true], 'date'],
+    'more than seven days ago' => [['date' => '2026-03-02', 'completed' => true], 'date'],
     'not a day' => [['date' => '2026-02-30', 'completed' => true], 'date'],
     'no day' => [['completed' => true], 'date'],
     'no state' => [['date' => '2026-03-10'], 'completed'],

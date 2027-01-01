@@ -12,7 +12,7 @@
       <div class="flex gap-3 items-center mt-8 w-full">
         <x-day-arrow
           label="Dia anterior"
-          :href="$day->gt(App\Models\Habit::FIRST_DAY) ? route('habits.day', $day->copy()->subDay()->toDateString()) : null"
+          :href="$day->gt(App\Models\Habit::firstOpenDay()) ? route('habits.day', $day->copy()->subDay()->toDateString()) : null"
         >
           <x-icons.chevron-left />
         </x-day-arrow>

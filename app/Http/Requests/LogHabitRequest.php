@@ -20,7 +20,7 @@ class LogHabitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Habit::FIRST_DAY, 'before_or_equal:today'],
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Habit::firstOpenDay()->toDateString(), 'before_or_equal:today'],
             'completed' => ['required', 'boolean'],
         ];
     }
