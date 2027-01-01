@@ -21,8 +21,13 @@ class HabitController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
+        // Here and not in the sign-up, so it also waits for who left in the middle
+        if (Auth::user()->needsOnboarding()) {
+            return to_route('onboarding.show');
+        }
+
         return $this->showDay(Carbon::today());
     }
 

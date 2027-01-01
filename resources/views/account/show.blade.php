@@ -20,6 +20,19 @@
       </div>
     </dl>
 
+    {{-- ONBOARDING --}}
+    <section class="bg-white habit-shadow-lg p-4 mt-6 flex flex-col gap-3 items-start">
+      <h2 class="font-bold text-lg">
+        Refazer a introdução
+      </h2>
+      <p>
+        Veja de novo as sugestões e escolha mais hábitos. Os que você já tem continuam como estão.
+      </p>
+      <a href="{{ route('onboarding.show') }}" class="habit-shadow-lg habit-btn bg-white p-2">
+        Ver sugestões
+      </a>
+    </section>
+
     {{-- DELETE --}}
     <section class="bg-white habit-shadow-lg p-4 mt-6 flex flex-col gap-3 items-start">
       <h2 class="font-bold text-lg">

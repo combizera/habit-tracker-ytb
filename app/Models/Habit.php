@@ -15,6 +15,16 @@ class Habit extends Model
     /** Enough for a forgotten day. Older days belong to the calendar. */
     public const int DAYS_BACK = 7;
 
+    /** Small enough to do on the first day. */
+    public const array SUGGESTIONS = [
+        'Beber água',
+        'Ler 10 páginas',
+        'Fazer exercícios',
+        'Meditar 10 minutos',
+        'Estudar 30 minutos',
+        'Dormir cedo',
+    ];
+
     protected $fillable = [
         'user_id',
         'name',
