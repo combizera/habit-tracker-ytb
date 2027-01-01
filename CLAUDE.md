@@ -99,6 +99,8 @@ delivering, use the screen as a person would, on desktop and on a phone.
 - **Interactive elements show it:** `cursor-pointer` and a hover state.
 - **Everything works with the keyboard.** A button with only an icon has an
   `aria-label`.
+- **The focus outline is only for the keyboard** (`:focus-visible`). A mouse click
+  never leaves an item highlighted.
 - **Long text never breaks the layout.** Check at 375px.
 - **Empty screens say what to do next.**
 - **Keep the visual identity:** orange, black borders and hard shadows

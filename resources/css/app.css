@@ -85,6 +85,11 @@ input[type=checkbox]:focus {
   @apply outline-none ring-habit-orange;
 }
 
+/* A mouse click leaves no highlight, only the keyboard does */
+input[type=checkbox]:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+
 #btn-social .github-icon path {
     fill: #fff;
 }

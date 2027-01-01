@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\HabitRequest;
+use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
-use App\Models\HabitLog;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -23,7 +24,9 @@ class HabitController extends Controller
             Auth::user()->habits()->with('habitLogs')->get()
         );
 
-        return view('dashboard', compact('habits'));
+        $today = Carbon::today();
+
+        return view('dashboard', compact('habits', 'today'));
     }
 
     /**
@@ -93,34 +96,20 @@ class HabitController extends Controller
         return view('habits.settings', compact('habits'));
     }
 
-    public function toggle(Habit $habit)
+    /**
+     * Save whether the habit was done on a day. Safe to repeat, because it receives the wanted state.
+     */
+    public function log(LogHabitRequest $request, Habit $habit): Response
     {
-        $this->authorize('toggle', $habit);
+        $day = ['completed_at' => $request->validated('date')];
 
-        $today = Carbon::today()->toDateString();
-
-        $log = HabitLog::query()
-            ->where('habit_id', $habit->id)
-            ->where('completed_at', $today)
-            ->first();
-
-        if($log){
-            $log->delete();
-            $alert = 'warning';
-            $message = 'Hábito desmarcado';
+        if ($request->boolean('completed')) {
+            $habit->habitLogs()->firstOrCreate($day, ['user_id' => $habit->user_id]);
         } else {
-            HabitLog::query()
-                ->create([
-                    'user_id' => Auth::user()->id,
-                    'habit_id' => $habit->id,
-                    'completed_at' => $today,
-                ]);
-            $alert = 'success';
-            $message = 'Hábito concluído 👏';
+            $habit->habitLogs()->where($day)->delete();
         }
-        return redirect()
-            ->route('habits.index')
-            ->with($alert, $message);
+
+        return response()->noContent();
     }
 
     public function history(?int $year = null): View

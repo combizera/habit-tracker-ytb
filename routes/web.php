@@ -28,5 +28,5 @@ Route::middleware('auth')->group(function () {
     Route::resource('/dashboard/habits', HabitController::class)->except('show')->whereNumber('habit');
     Route::get('/dashboard/habits/historico/{year?}', [HabitController::class, 'history'])->name('habits.history');
     Route::get('/dashboard/habits/configurar', [HabitController::class, 'settings'])->name('habits.settings');
-    Route::post('/dashboard/habits/{habit}/toggle', [HabitController::class, 'toggle'])->whereNumber('habit')->name('habits.toggle');
+    Route::put('/dashboard/habits/{habit}/log', [HabitController::class, 'log'])->whereNumber('habit')->name('habits.log');
 });
