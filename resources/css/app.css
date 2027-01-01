@@ -40,21 +40,16 @@
   box-shadow: 0 0 0 #000;
 }
 
-/* A habit that is done looks like a pressed button */
+/* A habit that is done fills with orange, the color of a done day in the history */
+.habit-card {
+  background-image: linear-gradient(var(--color-habit-orange), var(--color-habit-orange));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size .35s ease-out, box-shadow .3s ease;
+}
+
 .habit-card:has(:checked) {
-  background-color: #FFF6EA;
-  box-shadow: 0 0 0 #000;
-  transform: translate(3px, 3px);
-}
-
-.habit-card-name {
-  text-decoration: line-through 2px transparent;
-  transition: .3s ease;
-}
-
-.habit-card:has(:checked) .habit-card-name {
-  color: #0009;
-  text-decoration-color: var(--color-habit-orange);
+  background-size: 100% 100%;
 }
 
 .toast {
@@ -70,7 +65,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .habit-card,
-  .habit-card-name,
+  .habit-card input[type=checkbox],
   .toast {
     animation: none;
     transition: none;
@@ -120,10 +115,17 @@ input[type=checkbox] {
 
 .habit-card input[type=checkbox] {
   @apply size-6;
+  /* Goes a little past the final size and comes back */
+  transition: transform .35s cubic-bezier(.3, 2.5, .6, 1);
 }
 
 input[type=checkbox]:checked {
   @apply border-black;
+}
+
+.habit-card input[type=checkbox]:checked {
+  @apply bg-black;
+  transform: scale(1.1);
 }
 
 input[type=checkbox]:focus {

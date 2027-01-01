@@ -24,7 +24,7 @@
                   autocomplete="off"
                   @checked($item->wasCompletedOn($today))
                 />
-                <span class="habit-card-name font-bold text-lg min-w-0 wrap-anywhere">
+                <span class="font-bold text-lg min-w-0 wrap-anywhere">
                   {{ $item->name }}
                 </span>
               </label>
