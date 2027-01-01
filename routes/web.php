@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HabitController;
     use App\Http\Controllers\OAuthController;
@@ -23,6 +24,10 @@ Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->w
 // AUTH
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('auth.logout');
+
+    // ACCOUNT
+    Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
+    Route::delete('/conta', [AccountController::class, 'destroy'])->name('account.destroy');
 
     // HABITS
     Route::resource('/dashboard/habits', HabitController::class)->except('show')->whereNumber('habit');
