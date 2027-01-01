@@ -100,7 +100,9 @@ owner to find it.
 - **Dialogs** use `confirm-dialog`. They close with "Cancelar", with Esc and with a
   click outside. They open with no button highlighted, and give the focus back to
   what opened them.
-- **Destructive actions always ask first** and say what will be lost.
+- **Destructive actions always ask first** and say what will be lost. Deleting the
+  account also asks for the email, never the password: accounts from the social login
+  do not know theirs.
 - **Frequent actions answer at once,** without reloading the page. When the server
   refuses, the screen goes back and says why.
 - **A saved action confirms with a toast** (`showToast`), one at a time, never over

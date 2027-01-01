@@ -4,11 +4,15 @@
   'action',
   'method' => 'DELETE',
   'confirm' => 'Excluir',
+  'open' => false,
+  'fields' => null,
 ])
 
 <dialog
   id="{{ $id }}"
   tabindex="-1"
+  data-dialog
+  @if($open) data-dialog-starts-open @endif
   aria-labelledby="{{ $id }}-title"
   aria-describedby="{{ $id }}-description"
   class="habit-shadow-lg m-auto w-[calc(100%-2rem)] max-w-md bg-white outline-none backdrop:bg-black/50"
@@ -25,12 +29,13 @@
       {{ $slot }}
     </div>
 
+    {{ $fields }}
+
     <div class="flex flex-wrap justify-end gap-3">
-      {{-- formmethod="dialog" closes without sending the form --}}
+      {{-- Not a submit button, or Enter in a field would cancel --}}
       <button
-        type="submit"
-        formmethod="dialog"
-        formnovalidate
+        type="button"
+        data-dialog-close
         class="habit-shadow-lg habit-btn bg-white p-2"
       >
         Cancelar

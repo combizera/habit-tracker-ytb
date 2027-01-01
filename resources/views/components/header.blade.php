@@ -19,6 +19,17 @@
     {{-- NAV --}}
     <div class="flex gap-2 items-center">
       @auth
+        {{-- The pages with the menu already lead to the habits --}}
+        @unless(Route::is('habits.*', 'account.*'))
+          <a href="{{ route('habits.index') }}" data-header-habits class="p-1 px-2 habit-shadow-lg bg-habit-orange habit-btn">
+            <span class="hidden md:inline">Meus hábitos</span><span class="md:hidden">Hábitos</span>
+          </a>
+        @endunless
+
+        <a href="{{ route('account.show') }}" aria-label="Minha conta" title="Minha conta" class="habit-btn habit-shadow-lg p-[5px]">
+          <x-icons.user />
+        </a>
+
         <form
           class="inline"
           action="{{ route('auth.logout') }}"
@@ -44,9 +55,9 @@
         </div>
       @endguest
 
-      {{-- GITHUB --}}
+      {{-- GITHUB: on the smallest phones only the footer has it --}}
       <a
-        class="habit-btn habit-shadow-lg p-[5px]"
+        class="habit-btn habit-shadow-lg p-[5px] max-[359px]:hidden"
         href="{{ config('app.repository') }}"
         target="_blank"
         rel="noopener noreferrer"

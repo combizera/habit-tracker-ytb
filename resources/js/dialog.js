@@ -1,12 +1,17 @@
-document.querySelectorAll('[data-dialog-open]').forEach(($button) => {
-  const $dialog = document.getElementById($button.dataset.dialogOpen);
-  let startedOutside = false;
+const open = ($dialog) => {
+  $dialog.showModal();
+  // The browser focuses the first field or button, which would open highlighted
+  $dialog.focus();
+};
 
-  $button.addEventListener('click', () => {
-    $dialog.showModal();
-    // The browser focuses the first button, which would open highlighted
-    $dialog.focus();
-  });
+document.querySelectorAll('[data-dialog-open]').forEach(($button) => {
+  $button.addEventListener('click', () => open(document.getElementById($button.dataset.dialogOpen)));
+});
+
+document.querySelectorAll('[data-dialog]').forEach(($dialog) => {
+  const $form = $dialog.querySelector('form');
+  let startedOutside = false;
+  let sent = false;
 
   // The content covers the whole dialog, so only the backdrop has the dialog itself as target.
   // The click must start and end outside: selecting text and releasing outside does not close.
@@ -19,4 +24,25 @@ document.querySelectorAll('[data-dialog-open]').forEach(($button) => {
       $dialog.close();
     }
   });
+
+  $dialog.querySelector('[data-dialog-close]').addEventListener('click', () => $dialog.close());
+  $dialog.addEventListener('close', () => $form.reset());
+
+  // A second click would send again what the first one already deleted
+  $form.addEventListener('submit', (event) => {
+    if (sent) {
+      event.preventDefault();
+    }
+
+    sent = true;
+  });
+
+  // The browser can bring this page back as it was left
+  window.addEventListener('pageshow', () => {
+    sent = false;
+  });
+
+  if ('dialogStartsOpen' in $dialog.dataset) {
+    open($dialog);
+  }
 });
