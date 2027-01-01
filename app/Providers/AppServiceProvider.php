@@ -31,8 +31,10 @@ class AppServiceProvider extends ServiceProvider
         $this->configureUrls();
         $this->configureRateLimits();
 
-        // Postgres fails, instead of not finding, when the id is a text or too big
+        // An address with something else is not found, instead of an error in PHP or in Postgres
         Route::pattern('habit', '[0-9]{1,18}');
+        Route::pattern('year', '[0-9]{4}');
+        Route::pattern('date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
     }
 
     private function configureRateLimits(): void

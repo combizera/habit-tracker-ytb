@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\DayController;
 use App\Http\Controllers\Api\HabitController;
+use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,10 @@ Route::prefix('v1')->group(function(){
             Route::get('/{habit}', 'show')->name('show')->can('view', 'habit');
             Route::match(['put', 'patch'], '/{habit}', 'update')->name('update')->can('update', 'habit');
             Route::delete('/{habit}', 'destroy')->name('destroy')->can('delete', 'habit');
+            Route::put('/{habit}/log', 'log')->name('log')->can('log', 'habit');
         });
+
+        Route::get('/days/{date?}', DayController::class)->name('api.days.show');
+        Route::get('/history/{year?}', HistoryController::class)->name('api.history.show');
     });
 });

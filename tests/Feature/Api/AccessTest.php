@@ -14,6 +14,9 @@ test('every habit route needs a token, and always answers in json', function (st
     ['GET', '/api/v1/habits/1'],
     ['PUT', '/api/v1/habits/1'],
     ['DELETE', '/api/v1/habits/1'],
+    ['PUT', '/api/v1/habits/1/log'],
+    ['GET', '/api/v1/days'],
+    ['GET', '/api/v1/history'],
 ]);
 
 test('a token opens the habits, and stops when it is removed', function () {

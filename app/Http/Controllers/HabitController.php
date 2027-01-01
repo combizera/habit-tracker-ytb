@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GetDay;
+use App\Actions\GetHistory;
+use App\Actions\MarkHabit;
 use App\Http\Requests\HabitRequest;
 use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
 use Carbon\Carbon;
-use Carbon\CarbonInterface;
-use Carbon\CarbonPeriod;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -19,25 +20,23 @@ class HabitController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(): View|RedirectResponse
+    public function index(GetDay $getDay): View|RedirectResponse
     {
         // Here and not in the sign-up, so it also waits for who left in the middle
         if (Auth::user()->needsOnboarding()) {
             return to_route('onboarding.show');
         }
 
-        return $this->showDay(Carbon::today());
+        return $this->showDay($getDay, Carbon::today());
     }
 
-    public function day(string $date): View|RedirectResponse
+    public function day(GetDay $getDay, string $date): View|RedirectResponse
     {
-        abort_unless(Carbon::canBeCreatedFromFormat($date, 'Y-m-d'), 404);
+        $day = Habit::openDay($date);
 
-        $day = Carbon::createFromFormat('!Y-m-d', $date);
+        abort_if($day === null, 404);
 
-        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::firstOpenDay(), Carbon::today()), 404);
-
-        return $day->isToday() ? to_route('habits.index') : $this->showDay($day);
+        return $day->isToday() ? to_route('habits.index') : $this->showDay($getDay, $day);
     }
 
     /**
@@ -107,57 +106,29 @@ class HabitController extends Controller
         return view('habits.settings', compact('habits'));
     }
 
-    /**
-     * Save whether the habit was done on a day. Safe to repeat, because it receives the wanted state.
-     */
-    public function log(LogHabitRequest $request, Habit $habit): Response
+    public function log(LogHabitRequest $request, Habit $habit, MarkHabit $markHabit): Response
     {
-        $day = ['completed_at' => $request->validated('date')];
-
-        if ($request->boolean('completed')) {
-            $habit->habitLogs()->firstOrCreate($day, ['user_id' => $habit->user_id]);
-        } else {
-            $habit->habitLogs()->where($day)->delete();
-        }
+        $markHabit->execute($habit, $request->validated('date'), $request->boolean('completed'));
 
         return response()->noContent();
     }
 
-    public function history(?int $year = null): View
+    public function history(GetHistory $getHistory, ?int $year = null): View
     {
         $selectedYear = $year ?? Carbon::now()->year;
-        $avaliableYears = range(2025, Carbon::now()->year);
+        $avaliableYears = GetHistory::years();
 
         if(!in_array($selectedYear, $avaliableYears)) {
             abort(404, 'Ano inválido.');
         }
 
-        $startDate = "{$selectedYear}-01-01";
-        $endDate = "{$selectedYear}-12-31";
-
-        $habits = Habit::alphabetically(
-            Auth::user()->habits()
-                ->with(['habitLogs' => fn ($query) => $query->whereBetween('completed_at', [$startDate, $endDate])])
-                ->get()
-        );
+        $habits = $getHistory->execute(Auth::user(), $selectedYear);
 
         return view('habits.history', compact('habits', 'selectedYear', 'avaliableYears'));
     }
 
-    private function showDay(Carbon $day): View
+    private function showDay(GetDay $getDay, Carbon $day): View
     {
-        $week = Auth::user()->habits()
-            ->with(['habitLogs' => fn ($query) => $query->where('completed_at', '>=', Habit::firstOpenDay()->toDateString())])
-            ->get();
-
-        $habits = Habit::alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
-
-        // The arrow stops where there is nothing else to see
-        $hasPreviousDay = collect(CarbonPeriod::create(Habit::firstOpenDay(), $day->copy()->subDay()))
-            ->contains(fn (CarbonInterface $previous): bool => $week->contains(
-                fn (Habit $habit): bool => $habit->isOpenOn(Carbon::instance($previous))
-            ));
-
-        return view('dashboard', compact('habits', 'day', 'hasPreviousDay'));
+        return view('dashboard', ['day' => $day, ...$getDay->execute(Auth::user(), $day)]);
     }
 }
