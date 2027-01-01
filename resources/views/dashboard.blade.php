@@ -9,7 +9,7 @@
         {{ $today->locale('pt_BR')->translatedFormat('l, d \d\e F') }}
       </x-title>
 
-      <ul class="flex flex-col gap-2 w-full">
+      <ul class="flex flex-col gap-3 w-full">
         @forelse($habits as $item)
           <li>
             <form action="{{ route('habits.log', $item) }}" method="POST" data-habit-check>
@@ -17,14 +17,14 @@
               @method('PUT')
               <input type="hidden" name="date" value="{{ $today->toDateString() }}">
 
-              <label class="habit-shadow-lg p-2 bg-[#FFDAAC] has-checked:bg-[#FFBE73] flex gap-3 items-center cursor-pointer select-none">
+              <label class="habit-card habit-shadow-lg p-3 bg-[#FFDAAC] flex gap-3 items-center cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  class="w-5 h-5 shrink-0 cursor-pointer"
+                  class="shrink-0 cursor-pointer"
                   autocomplete="off"
                   @checked($item->wasCompletedOn($today))
                 />
-                <span class="font-bold text-lg min-w-0 wrap-anywhere">
+                <span class="habit-card-name font-bold text-lg min-w-0 wrap-anywhere">
                   {{ $item->name }}
                 </span>
               </label>

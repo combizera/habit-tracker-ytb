@@ -5,7 +5,9 @@
   @endif
 @endforeach
 
-{{-- Copied by toast.js to show an error without reloading the page --}}
-<template id="toast-error">
-  <x-toast.message type="error" />
-</template>
+{{-- Copied by toast.js to show a message without reloading the page --}}
+@foreach(['success', 'error', 'warning'] as $type)
+  <template id="toast-{{ $type }}">
+    <x-toast.message :$type />
+  </template>
+@endforeach

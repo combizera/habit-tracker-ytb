@@ -1,4 +1,4 @@
-import { showError } from './toast.js';
+import { showToast } from './toast.js';
 
 const SESSION_EXPIRED = [401, 419];
 
@@ -38,9 +38,15 @@ document.querySelectorAll('[data-habit-check]').forEach(($form) => {
         await send(completed);
         saved = completed;
       }
+
+      if (saved) {
+        showToast('success', 'Hábito concluído 👏');
+      } else {
+        showToast('warning', 'Hábito desmarcado');
+      }
     } catch (error) {
       $checkbox.checked = saved;
-      showError(SESSION_EXPIRED.includes(error.status)
+      showToast('error', SESSION_EXPIRED.includes(error.status)
         ? 'Sua sessão expirou. Atualize a página para continuar.'
         : 'Não foi possível salvar. Tente de novo.');
     } finally {

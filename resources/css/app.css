@@ -40,6 +40,43 @@
   box-shadow: 0 0 0 #000;
 }
 
+/* A habit that is done looks like a pressed button */
+.habit-card:has(:checked) {
+  background-color: #FFF6EA;
+  box-shadow: 0 0 0 #000;
+  transform: translate(3px, 3px);
+}
+
+.habit-card-name {
+  text-decoration: line-through 2px transparent;
+  transition: .3s ease;
+}
+
+.habit-card:has(:checked) .habit-card-name {
+  color: #0009;
+  text-decoration-color: var(--color-habit-orange);
+}
+
+.toast {
+  animation: toast-in .2s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-card,
+  .habit-card-name,
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
 .slider-track {
   animation: scroll 30s linear infinite;
   width: max-content;
@@ -79,6 +116,14 @@ input:required + label::after {
 
 input[type=checkbox] {
   @apply border-2 border-black text-habit-orange form-checkbox;
+}
+
+.habit-card input[type=checkbox] {
+  @apply size-6;
+}
+
+input[type=checkbox]:checked {
+  @apply border-black;
 }
 
 input[type=checkbox]:focus {

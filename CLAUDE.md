@@ -95,6 +95,8 @@ delivering, use the screen as a person would, on desktop and on a phone.
 - **Destructive actions always ask first** and say what will be lost.
 - **Frequent actions answer at once,** without reloading the page. When the server
   refuses, the screen goes back and says why.
+- **A saved action confirms with a toast** (`showToast`), one at a time, never over
+  the menu.
 - **The whole item is clickable,** not only its checkbox or icon.
 - **Interactive elements show it:** `cursor-pointer` and a hover state.
 - **Everything works with the keyboard.** A button with only an icon has an
