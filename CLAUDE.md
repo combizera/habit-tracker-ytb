@@ -5,9 +5,9 @@
 Habit tracker: a person creates habits, marks them as done each day and sees the
 year in a grid. Delivery order, one phase at a time:
 
-1. Improve the web app (MVP: the basics, done well)
-2. API, in this same project
-3. Native iOS app, in its own repository
+1. Improve the web app (MVP: the basics, done well): done
+2. API, in this same project: done
+3. Native iOS app, in its own repository: next
 
 ## Stack
 
@@ -39,6 +39,28 @@ it with `DB_*` exported.
   be asked. Record what holds for future work, not one-off choices.
 - **Stay with Blade and small JavaScript.** No Vue, React or Livewire.
 - **Keep it simple.** No layer, abstraction or setting before a real need.
+
+## Releases
+
+A release is one improvement, complete everywhere the person uses the product:
+
+1. **Site on a computer**
+2. **Site on a phone**
+3. **API**
+4. **iOS app**, in its own repository
+
+- **Plan the four before writing code,** whichever one the request talks about. When one
+  does not apply, say why in the PR. Never leave it out in silence.
+- **The first three go out together.** They can be separate small PRs to `develop`, and
+  `develop` only goes to `main` when all of them are there. An improvement never waits
+  half done in `develop`.
+- **The app comes right after the server,** never before: it needs the API in production
+  and the review of the App Store. Open its issue in the same release.
+- **Once the app is published, the API only grows.** Old versions stay installed: add
+  fields and routes, and never rename, remove or change the meaning of one. What breaks an
+  old app goes to `/api/v2`.
+- **The PR to `main` has one line for each of the four,** with what changed or why nothing
+  did.
 
 ## Architecture
 
