@@ -43,7 +43,7 @@ class HabitPolicy
     /**
      * Determine whether the user can check habit as done or undone.
      */
-    public function toggle(User $user, Habit $habit): bool
+    public function log(User $user, Habit $habit): bool
     {
         return $user->id === $habit->user_id;
     }

@@ -1,0 +1,175 @@
+# CLAUDE.md — Habit Tracker
+
+## What it is
+
+Habit tracker: a person creates habits, marks them as done each day and sees the
+year in a grid. Delivery order, one phase at a time:
+
+1. Improve the web app (MVP: the basics, done well)
+2. API, in this same project
+3. Native iOS app, in its own repository
+
+## Stack
+
+- PHP 8.6 / Laravel 13, Blade, Tailwind v4, plain JavaScript (Vite)
+- Sanctum (API tokens), Socialite (GitHub and Google login)
+- PostgreSQL 17+; tests on SQLite in-memory
+- Pest (tests) / Pint (code style, Laravel preset)
+- Hosted on Laravel Cloud
+
+Setup, tests and deploy are explained in `README.md`.
+
+## Commands
+
+- `composer dev` — server and Vite
+- `composer test` — the whole suite
+- `vendor/bin/pint <files>` — code style, only on the files you touched
+- `npm run build` — production assets
+
+Real env vars override `phpunit.xml`, and the suite wipes its database: never run
+it with `DB_*` exported.
+
+## Decisions
+
+- **Propose before building anything structural:** a new package, a new table or
+  column, a new module. Present a recommendation and wait for the answer. Small
+  changes inside an agreed plan go ahead.
+- **What the owner says becomes a rule.** A standard, a correction or something
+  that made us redo work goes into this file in the same PR, without waiting to
+  be asked. Record what holds for future work, not one-off choices.
+- **Stay with Blade and small JavaScript.** No Vue, React or Livewire.
+- **Keep it simple.** No layer, abstraction or setting before a real need.
+
+## Architecture
+
+- **Thin controllers:** validate in a Form Request, authorize with a Policy, answer.
+- **Logic used by both the site and the API lives in one Action** (`app/Actions`),
+  never copied between controllers. Create the folder with the first one.
+- **Every query starts from the user** (`$user->habits()`), and every route that
+  receives a habit authorizes it. Hiding a button is never the gate.
+- Use `$request->validated()`, never `$request->all()`.
+- **API:** routes under `/api/v1`, answers through API Resources, lists with an
+  explicit order. Writes are safe to repeat: send the wanted state ("done on this
+  date"), not "toggle".
+- **Dates:** `completed_at` is a date without time, one row per habit and day. The
+  app timezone is `America/Sao_Paulo`.
+- **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear
+  and cannot be marked before that. Days up to `Habit::DAYS_BACK` can be marked; older
+  ones belong to the future calendar.
+
+- **The onboarding** opens from "Hoje" while `User::needsOnboarding()`. It can be done
+  again from the account: it only adds habits, never removes. No tour library.
+
+## Conventions
+
+### Language
+
+- Code, comments, test names and commits in English
+- Everything the user reads in Brazilian Portuguese, with simple words
+
+### Code style
+
+- `declare(strict_types=1)` in new PHP files
+- Type declarations on parameters, return types and properties
+- Strict comparison only (`===`, `!==`)
+- Import classes with `use`, never inline full names
+- Comments explain why, not what
+
+### Migrations
+
+- Create them with `php artisan make:migration`; never edit or rename one that
+  already ran
+- They must work on Postgres and on SQLite
+
+### Frontend
+
+- Pieces used more than once become a Blade component in `resources/views/components`
+- Tailwind first; plain CSS only for what utilities cannot express
+- One small file per behavior in `resources/js`, connected by `data-*` attributes
+- Prefer the native element (`<dialog>`, `<details>`) to a library
+- In a component attribute, pass user text with `:title="$name"`: `title="{{ $name }}"`
+  escapes it twice
+
+## UX
+
+Every interaction must feel right, even when the task does not ask for it. Before
+delivering, use the screen as a person would, on desktop and on a phone.
+
+**Think critically before delivering.** Look for what the request did not say: a new
+account, something created today, old or incomplete data, an empty list, the turn of
+the day, a slow connection, two clicks. Handle the case or raise it, never wait for the
+owner to find it.
+
+- **Dialogs** use `confirm-dialog`. They close with "Cancelar", with Esc and with a
+  click outside. They open with no button highlighted, and give the focus back to
+  what opened them.
+- **The header has one style:** same height (44px), same borders and outline icons of
+  the same family. Only the main action of the page stays on it; the account, GitHub
+  and sign out live in `account-menu`. The logo is the flame of the
+  favicon with smooth lines (`icons.flame`): the pixel one looks jagged at this size.
+- **Menus** use `<details data-menu>`. They close with Esc, with a click outside and
+  when the focus leaves.
+- **Destructive actions always ask first** and say what will be lost. Deleting the
+  account also asks for the email, never the password: accounts from the social login
+  do not know theirs.
+- **Frequent actions answer at once,** without reloading the page. When the server
+  refuses, the screen goes back and says why.
+- **A saved action confirms with a toast** (`showToast`), one at a time, never over
+  the menu.
+- **What is clicked many times in a row never moves:** arrows and lists keep their
+  place when the text beside them changes.
+- **The whole item is clickable,** not only its checkbox or icon.
+- **Interactive elements show it:** `cursor-pointer` and a hover state.
+- **Everything works with the keyboard.** A button with only an icon has an
+  `aria-label`.
+- **The focus outline is only for the keyboard** (`:focus-visible`). A mouse click
+  never leaves an item highlighted.
+- **Long text never breaks the layout.** Check at 375px.
+- **Empty screens say what to do next.**
+- **Done looks like a win, never like something disabled:** filled with orange, the
+  color of a done day in the history, with a black line over the name. No faded text.
+- **Not done is only for a day that could have been done.** In the history, a day before
+  the habit existed is striped and a future day is an empty outline. Every state has its
+  own shape, not only a color, and is named in the legend and in the `title`.
+- **A wide grid opens on the most recent day** on a phone, not on January.
+- **Keep the visual identity:** orange, black borders and hard shadows
+  (`habit-shadow-lg`, `habit-btn`).
+
+## Security
+
+The repository is public: no secret, real user data or internal address in code,
+tests, issues or PRs.
+
+- Every form that authenticates, creates an account or sends an e-mail has a named
+  rate limiter in `AppServiceProvider`
+- Errors never show how the system works
+- Secrets live only in `.env`; `.env.example` has names and safe defaults
+
+## Tests
+
+- Every feature and every fix comes with a test, in Pest with `test()`
+- Cover the access to another person's habit on every new route
+- No Postgres-only SQL: the suite runs on SQLite
+- What only the browser shows (focus, dialogs, layout) is checked in the browser
+  before the PR
+
+## Git workflow
+
+- `main` is production. Branch from `develop`, and PRs target `develop`
+- Improvements go to `main` together, in one PR from `develop`, to spend fewer deploys
+- GitHub closes issues only from PRs to `main`: list every `Closes #n` there
+- Small PRs, one subject each
+
+### Commits
+
+- Conventional Commits in English: `type(scope): description`
+- Subject line only: no body and no `Co-Authored-By`
+
+### Pull requests
+
+- Title `[FEAT] ...` or `[FIX] ...` in English; description in Portuguese, with
+  `## Resumo` and, when something is needed to publish, `## Deploy`
+- No "Generated with" footer
+- After opening one, run the branch locally on a disposable database with
+  `migrate:fresh --seed`, and open the changed screen in the browser, signed in
+  with the user of `UserSeeder`

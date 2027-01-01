@@ -12,6 +12,19 @@ class Habit extends Model
 {
     use HasFactory;
 
+    /** Enough for a forgotten day. Older days belong to the calendar. */
+    public const int DAYS_BACK = 7;
+
+    /** Small enough to do on the first day. */
+    public const array SUGGESTIONS = [
+        'Beber água',
+        'Ler 10 páginas',
+        'Fazer exercícios',
+        'Meditar 10 minutos',
+        'Estudar 30 minutos',
+        'Dormir cedo',
+    ];
+
     protected $fillable = [
         'user_id',
         'name',
@@ -27,11 +40,20 @@ class Habit extends Model
         return $this->hasMany(HabitLog::class);
     }
 
-    public function wasCompletedToday(): bool
+    public static function firstOpenDay(): Carbon
     {
-        return $this->habitLogs
-            ->where('completed_at', Carbon::today()->toDateString())
-            ->isNotEmpty();
+        return Carbon::today()->subDays(self::DAYS_BACK);
+    }
+
+    /**
+     * A habit does not exist before the day it was created. A day that already has a mark stays open,
+     * and so does a habit without a creation date, which an import can bring.
+     */
+    public function isOpenOn(Carbon $day): bool
+    {
+        return $this->created_at === null
+            || $day->gte($this->created_at->copy()->startOfDay())
+            || $this->wasCompletedOn($day);
     }
 
     public function wasCompletedOn(Carbon $date): bool

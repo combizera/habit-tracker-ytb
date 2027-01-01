@@ -40,6 +40,55 @@
   box-shadow: 0 0 0 #000;
 }
 
+/* A habit that is done fills with orange, the color of a done day in the history */
+.habit-card {
+  background-image: linear-gradient(var(--color-habit-orange), var(--color-habit-orange));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size .35s ease-out, box-shadow .3s ease;
+}
+
+.habit-card:has(:checked) {
+  background-size: 100% 100%;
+}
+
+/* The line is a background, so it can be drawn from left to right, one text line after the other */
+.habit-card-name {
+  background: linear-gradient(#000, #000) no-repeat 0 55% / 0% 2px;
+  transition: background-size .35s ease-out;
+}
+
+.habit-card:has(:checked) .habit-card-name {
+  background-size: 100% 2px;
+}
+
+/* Striped, like an area that is not in use: the habit did not exist, so nothing was missed */
+.habit-day-before {
+  background: repeating-linear-gradient(135deg, #A3A9B5 0 1px, #0000 1px 4px);
+  border: 1px solid #C9CEDA;
+}
+
+.toast {
+  animation: toast-in .2s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-card,
+  .habit-card-name,
+  .habit-card input[type=checkbox],
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
 .slider-track {
   animation: scroll 30s linear infinite;
   width: max-content;
@@ -81,8 +130,28 @@ input[type=checkbox] {
   @apply border-2 border-black text-habit-orange form-checkbox;
 }
 
+.habit-card input[type=checkbox] {
+  @apply size-6;
+  /* Goes a little past the final size and comes back */
+  transition: transform .35s cubic-bezier(.3, 2.5, .6, 1);
+}
+
+input[type=checkbox]:checked {
+  @apply border-black;
+}
+
+.habit-card input[type=checkbox]:checked {
+  @apply bg-black;
+  transform: scale(1.1);
+}
+
 input[type=checkbox]:focus {
   @apply outline-none ring-habit-orange;
+}
+
+/* A mouse click leaves no highlight, only the keyboard does */
+input[type=checkbox]:focus:not(:focus-visible) {
+  box-shadow: none;
 }
 
 #btn-social .github-icon path {

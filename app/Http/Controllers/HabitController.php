@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\HabitRequest;
+use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Models\Habit;
-use App\Models\HabitLog;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -17,13 +21,25 @@ class HabitController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
-        $habits = $this->alphabetically(
-            Auth::user()->habits()->with('habitLogs')->get()
-        );
+        // Here and not in the sign-up, so it also waits for who left in the middle
+        if (Auth::user()->needsOnboarding()) {
+            return to_route('onboarding.show');
+        }
 
-        return view('dashboard', compact('habits'));
+        return $this->showDay(Carbon::today());
+    }
+
+    public function day(string $date): View|RedirectResponse
+    {
+        abort_unless(Carbon::canBeCreatedFromFormat($date, 'Y-m-d'), 404);
+
+        $day = Carbon::createFromFormat('!Y-m-d', $date);
+
+        abort_unless($day->toDateString() === $date && $day->betweenIncluded(Habit::firstOpenDay(), Carbon::today()), 404);
+
+        return $day->isToday() ? to_route('habits.index') : $this->showDay($day);
     }
 
     /**
@@ -93,34 +109,20 @@ class HabitController extends Controller
         return view('habits.settings', compact('habits'));
     }
 
-    public function toggle(Habit $habit)
+    /**
+     * Save whether the habit was done on a day. Safe to repeat, because it receives the wanted state.
+     */
+    public function log(LogHabitRequest $request, Habit $habit): Response
     {
-        $this->authorize('toggle', $habit);
+        $day = ['completed_at' => $request->validated('date')];
 
-        $today = Carbon::today()->toDateString();
-
-        $log = HabitLog::query()
-            ->where('habit_id', $habit->id)
-            ->where('completed_at', $today)
-            ->first();
-
-        if($log){
-            $log->delete();
-            $alert = 'warning';
-            $message = 'Hábito desmarcado';
+        if ($request->boolean('completed')) {
+            $habit->habitLogs()->firstOrCreate($day, ['user_id' => $habit->user_id]);
         } else {
-            HabitLog::query()
-                ->create([
-                    'user_id' => Auth::user()->id,
-                    'habit_id' => $habit->id,
-                    'completed_at' => $today,
-                ]);
-            $alert = 'success';
-            $message = 'Hábito concluído 👏';
+            $habit->habitLogs()->where($day)->delete();
         }
-        return redirect()
-            ->route('habits.index')
-            ->with($alert, $message);
+
+        return response()->noContent();
     }
 
     public function history(?int $year = null): View
@@ -142,6 +144,23 @@ class HabitController extends Controller
         );
 
         return view('habits.history', compact('habits', 'selectedYear', 'avaliableYears'));
+    }
+
+    private function showDay(Carbon $day): View
+    {
+        $week = Auth::user()->habits()
+            ->with(['habitLogs' => fn ($query) => $query->where('completed_at', '>=', Habit::firstOpenDay()->toDateString())])
+            ->get();
+
+        $habits = $this->alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
+
+        // The arrow stops where there is nothing else to see
+        $hasPreviousDay = collect(CarbonPeriod::create(Habit::firstOpenDay(), $day->copy()->subDay()))
+            ->contains(fn (CarbonInterface $previous): bool => $week->contains(
+                fn (Habit $habit): bool => $habit->isOpenOn(Carbon::instance($previous))
+            ));
+
+        return view('dashboard', compact('habits', 'day', 'hasPreviousDay'));
     }
 
     /**
