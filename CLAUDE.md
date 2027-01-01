@@ -50,7 +50,10 @@ it with `DB_*` exported.
 - Use `$request->validated()`, never `$request->all()`.
 - **API:** routes under `/api/v1`, answers through API Resources, lists with an
   explicit order. Writes are safe to repeat: send the wanted state ("done on this
-  date"), not "toggle".
+  date"), not "toggle". Authorize in the route (`->can()`), so it comes before the
+  validation. Route names start with `api.`, or they replace the ones of the site.
+  Every answer has `success`, added by `AddSuccessToApi` and never by hand, so no empty
+  `204`. Every signed-in route has `throttle:api`. The README lists the routes.
 - **Dates:** `completed_at` is a date without time, one row per habit and day. The
   app timezone is `America/Sao_Paulo`.
 - **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear

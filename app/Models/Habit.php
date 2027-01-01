@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Habit extends Model
 {
@@ -38,6 +40,19 @@ class Habit extends Model
     public function habitLogs(): HasMany
     {
         return $this->hasMany(HabitLog::class);
+    }
+
+    /**
+     * Sorted here because the order of the database depends on its collation.
+     *
+     * @param  Collection<int, self>  $habits
+     * @return Collection<int, self>
+     */
+    public static function alphabetically(Collection $habits): Collection
+    {
+        return $habits
+            ->sortBy(fn (self $habit): string => Str::lower(Str::ascii($habit->name)))
+            ->values();
     }
 
     public static function firstOpenDay(): Carbon

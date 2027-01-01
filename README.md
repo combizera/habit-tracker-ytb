@@ -21,6 +21,32 @@ O login social pede um app no GitHub e outro no Google, com o retorno em `APP_UR
 DB_CONNECTION=pgsql DB_DATABASE=habit_tracker_test php artisan test
 ```
 
+## API
+
+As rotas ficam em `/api/v1` e respondem em JSON. O login devolve um `token`, que vai no
+cabeçalho `Authorization: Bearer <token>` das outras chamadas.
+
+| Método | Rota | O que faz | Resposta |
+|---|---|---|---|
+| `POST` | `/login` | entra com `email` e `password` | `201` |
+| `POST` | `/logout` | remove o token usado | `200` |
+| `POST` | `/logout-all` | remove todos os tokens da pessoa | `200` |
+| `GET` | `/habits` | lista os hábitos em ordem alfabética | `200` |
+| `POST` | `/habits` | cria um hábito com `name` | `201` |
+| `GET` | `/habits/{id}` | mostra um hábito | `200` |
+| `PUT` ou `PATCH` | `/habits/{id}` | troca o `name` | `200` |
+| `DELETE` | `/habits/{id}` | exclui o hábito e as marcações dele | `200` |
+
+Toda resposta tem `success`. Um hábito vem dentro de `data`:
+
+```json
+{ "success": true, "data": { "id": 1, "name": "Ler", "created_at": "2027-01-01T22:30:00-03:00" } }
+```
+
+Erros têm `success: false` e `message`: `401` sem token válido, `403` hábito de outra pessoa, `404` não
+existe, `422` dados recusados (com `errors` por campo) e `429` mais de 120 chamadas por
+minuto.
+
 ## Produção
 Sessão em cookie, cache em arquivo e fila `sync`. Assim, só as páginas que leem hábitos acordam o banco, e não é preciso worker nem agendador.
 

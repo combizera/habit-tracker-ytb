@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         $this->createViteMacros();
         $this->configureUrls();
         $this->configureRateLimits();
+
+        // Postgres fails, instead of not finding, when the id is a text or too big
+        Route::pattern('habit', '[0-9]{1,18}');
     }
 
     private function configureRateLimits(): void
@@ -42,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)
+            ->by("api:{$request->user()->id}")
+            ->response($this->tooManyAttempts(...)));
+
         RateLimiter::for('register', fn (Request $request): Limit => Limit::perMinute(10)
             ->by("register:{$request->ip()}")
             ->response($this->tooManyAttempts(...)));
@@ -52,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $message = 'Muitas tentativas. Tente de novo em um minuto.';
 
         return $request->is('api/*')
-            ? response()->json(['message' => $message, 'success' => false], Response::HTTP_TOO_MANY_REQUESTS)
+            ? response()->json(['message' => $message], Response::HTTP_TOO_MANY_REQUESTS)
             : back()->withErrors(['email' => $message])->withInput($request->only('email', 'remember'));
     }
 
