@@ -102,7 +102,8 @@ owner to find it.
   what opened them.
 - **The header has one style:** same height (44px), same borders and outline icons of
   the same family. Only the main action of the page stays on it; the account, GitHub
-  and sign out live in `account-menu`. The flame is the logo.
+  and sign out live in `account-menu`. The logo is the pixel flame of
+  the favicon (`icons.flame`), always at a whole multiple of 17x22.
 - **Menus** use `<details data-menu>`. They close with Esc, with a click outside and
   when the focus leaves.
 - **Destructive actions always ask first** and say what will be lost. Deleting the
