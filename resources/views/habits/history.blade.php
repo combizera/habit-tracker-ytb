@@ -1,5 +1,5 @@
-<x-layout>
-  <main class="max-w-5xl mx-auto py-10 min-h-[calc(100vh-160px)] px-4 w-full">
+<x-layout title="Histórico">
+  <main class="max-w-5xl mx-auto py-6 md:py-10 px-4 w-full grow">
 
     {{-- NAVBAR --}}
     <x-navbar />

@@ -1,37 +1,25 @@
-<x-layout>
-  <main class="py-10 px-4">
+<x-layout title="Adicionar hábito">
+  <main class="py-6 md:py-10 px-4">
     {{-- CARD --}}
     <x-card
-      title="Cadastrar Hábito"
-      resume="Cadastre um novo hábito abaixo."
+      title="Adicionar hábito"
+      resume="O que você quer fazer todo dia?"
     >
-      <form action="{{ route('habits.store') }}" method="POST" class="flex flex-col">
+      <form action="{{ route('habits.store') }}" method="POST" class="flex flex-col gap-4">
         @csrf
 
-        <div class="flex flex-col gap-2 mb-2">
-          <label for="name" class="text-xl font-bold">
-            Nome do Hábito
-          </label>
-          <input
-            type="text"
-            name="name"
-            placeholder="Ex: Ler 10 páginas"
-            class="bg-white habit-shadow p-2 @error('name') border-red-500 @enderror"
-          >
-          @error('name')
-          <p class="text-red-500 text-sm">
-            {{ $message }}
-          </p>
-          @enderror
-        </div>
+        <x-field name="name" label="Nome do hábito" :value="is_string(old('name')) ? old('name') : ''" placeholder="Ex: Ler 10 páginas" maxlength="255" autocomplete="off" required />
 
         <button
           type="submit"
-          class="bg-habit-orange habit-btn habit-shadow-lg p-2 mt-2"
+          class="bg-habit-orange habit-btn habit-shadow-lg p-2"
         >
-          Cadastrar hábito
+          Adicionar
         </button>
       </form>
+      <a href="{{ route('habits.index') }}" class="flex items-center justify-center min-h-11 underline hover:no-underline">
+        Cancelar
+      </a>
     </x-card>
   </main>
 </x-layout>

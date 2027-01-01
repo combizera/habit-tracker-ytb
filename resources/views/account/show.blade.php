@@ -1,5 +1,5 @@
 <x-layout title="Minha conta">
-  <main class="max-w-5xl mx-auto py-10 min-h-[calc(100vh-160px)] px-4 w-full">
+  <main class="max-w-5xl mx-auto py-6 md:py-10 px-4 w-full grow">
 
     {{-- NAVBAR --}}
     <x-navbar />
@@ -74,7 +74,6 @@
             autocomplete="off"
             required
             @error('email') aria-invalid="true" aria-describedby="confirm-email-error" @enderror
-            @class(['border-red-500' => $errors->has('email')])
           >
           @error('email')
             <p id="confirm-email-error" class="text-red-600 text-sm">

@@ -5,7 +5,7 @@
     href="{{ route('oauth.redirect', 'github') }}"
   >
     <x-icons.github />
-    Entrar com GitHub
+    Continuar com GitHub
   </a>
 
   <a
@@ -13,7 +13,7 @@
     href="{{ route('oauth.redirect', 'google') }}"
   >
     <x-icons.google />
-    Entrar com Google
+    Continuar com Google
   </a>
 </div>
 

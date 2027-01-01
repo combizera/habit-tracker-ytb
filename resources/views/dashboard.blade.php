@@ -1,6 +1,6 @@
-<x-layout>
+<x-layout title="Hoje">
   <main
-    class="max-w-5xl mx-auto py-10 px-4 min-h-[80vh] w-full"
+    class="max-w-5xl mx-auto py-6 md:py-10 px-4 w-full grow"
     @if($day->isToday()) data-today="{{ $day->toDateString() }}" data-timezone="{{ config('app.timezone') }}" @endif
   >
     {{-- NAVBAR --}}
@@ -9,7 +9,7 @@
     {{-- CONTENT --}}
     <div class="flex flex-col gap-4 items-start">
       {{-- DAY: the arrows never move, so they can be clicked many times in a row --}}
-      <div class="flex gap-3 items-center mt-8 w-full">
+      <div class="flex gap-3 items-center md:mt-8 w-full">
         <x-day-arrow
           label="Dia anterior"
           :href="$hasPreviousDay ? route('habits.day', $day->copy()->subDay()->toDateString()) : null"

@@ -4,7 +4,7 @@
 >
   <main class="py-10">
     {{-- HERO --}}
-    <section class="mx-auto px-4 flex flex-col items-center gap-4 max-w-[650px] mb-40 mt-30 md:mb-80 md:mt-50">
+    <section class="mx-auto px-4 flex flex-col items-center gap-4 max-w-[650px] my-20 md:mb-80 md:mt-50">
       <h1 class="text-4xl md:text-[50px] leading-[1.2] text-center font-bold">
         Veja seus hábitos ganharem vida
       </h1>
@@ -15,14 +15,14 @@
 
       <a
         href="{{ auth()->check() ? route('habits.index') : route('register') }}"
-        class="habit-shadow-lg habit-btn bg-habit-orange p-2 text-center mt-4"
+        class="habit-shadow-lg habit-btn bg-habit-orange px-6 py-3 text-center mt-4"
       >
-        Começar Agora
+        {{ auth()->check() ? 'Ver meus hábitos' : 'Começar agora' }}
       </a>
     </section>
 
     {{-- SLIDER  --}}
-    <section class="w-full overflow-hidden bg-white border-y-2 mt-50">
+    <section class="w-full overflow-hidden bg-white border-y-2 md:mt-50">
       <div class="slider-track flex gap-6 items-center py-4">
         @for($i = 0; $i < 10; $i++)
           <div class="flex gap-3 items-center whitespace-nowrap flex-shrink-0">
@@ -36,8 +36,8 @@
     </section>
 
     {{-- FAQ --}}
-    <section class="faq max-w-5xl mx-auto flex flex-col gap-8 pt-40 pb-20 px-4">
-      <h2 class="text-4xl font-bold text-center">
+    <section class="faq max-w-5xl mx-auto flex flex-col gap-8 pt-20 pb-10 md:pt-40 md:pb-20 px-4">
+      <h2 class="text-3xl md:text-4xl font-bold text-center">
         Perguntas Frequentes
       </h2>
 

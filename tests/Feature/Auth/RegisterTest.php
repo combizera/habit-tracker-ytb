@@ -53,3 +53,11 @@ test('an email that differs only in case is already in use', function () {
 
     $this->assertDatabaseCount('users', 1);
 });
+
+test('after an error the name and the email stay, and the password does not', function () {
+    $this->followingRedirects()->from('/cadastro')
+        ->post('/cadastro', registration(['password_confirmation' => 'something-else']))
+        ->assertSee('value="Ana"', false)
+        ->assertSee('value="ana@example.com"', false)
+        ->assertDontSee('secret-password');
+});

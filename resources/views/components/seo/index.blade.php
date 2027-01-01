@@ -1,6 +1,6 @@
 {{-- TITLE --}}
 <title>
-  @unless($title === config('app.name')){{ $title }} | @endunless{{ config('app.name') }}
+  @unless(blank($title) || $title === config('app.name')){{ $title }} | @endunless{{ config('app.name') }}
 </title>
 
 {{-- DESCRIPTION --}}

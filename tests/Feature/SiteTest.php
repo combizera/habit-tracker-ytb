@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Models\User;
 use Illuminate\Support\Facades\Vite;
 
@@ -21,3 +22,16 @@ test('a page without its own image shares the default one', function () {
     $this->blade('<x-seo.og-tags title="Home" :resume="null" :image="null" />')
         ->assertSee('<meta property="og:image" content="https://habit.test/og-image.png" />', false);
 });
+
+test('the error pages speak portuguese and lead back', function (int $code, string $title) {
+    Route::get("/erro-{$code}", fn () => abort($code));
+
+    $this->get("/erro-{$code}")->assertStatus($code)->assertSee($title)->assertSee('href="', false);
+})->with([
+    [403, 'Você não pode abrir esta página'],
+    [404, 'Página não encontrada'],
+    [419, 'Esta página ficou aberta tempo demais'],
+    [429, 'Muitas tentativas'],
+    [500, 'Algo deu errado'],
+    [503, 'Voltamos já'],
+]);
