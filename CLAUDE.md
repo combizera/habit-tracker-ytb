@@ -57,6 +57,9 @@ it with `DB_*` exported.
   and cannot be marked before that. Days up to `Habit::DAYS_BACK` can be marked; older
   ones belong to the future calendar.
 
+- **The onboarding** opens from "Hoje" while `User::needsOnboarding()`. It can be done
+  again from the account: it only adds habits, never removes. No tour library.
+
 ## Conventions
 
 ### Language

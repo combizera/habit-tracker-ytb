@@ -11,7 +11,7 @@
         <x-icons.flame class="h-[30px] text-habit-orange" />
       </span>
       {{-- On a phone it only fits where there is no other button --}}
-      <span @class(['select-none', 'max-md:hidden' => ! Route::is('habits.*', 'account.*'), 'max-[359px]:hidden'])>
+      <span @class(['select-none', 'max-md:hidden' => ! Route::is('habits.*', 'account.*', 'onboarding.*'), 'max-[359px]:hidden'])>
         Habit Tracker
       </span>
     </a>
@@ -19,8 +19,8 @@
     {{-- NAV --}}
     <div class="flex gap-2.5 items-center">
       @auth
-        {{-- The pages with the menu already lead to the habits --}}
-        @unless(Route::is('habits.*', 'account.*'))
+        {{-- These pages already lead to the habits --}}
+        @unless(Route::is('habits.*', 'account.*', 'onboarding.*'))
           <a href="{{ route('habits.index') }}" data-header-habits class="habit-btn habit-shadow-lg h-11 px-3 flex items-center bg-habit-orange">
             <span class="hidden md:inline">Meus hábitos</span><span class="md:hidden">Hábitos</span>
           </a>

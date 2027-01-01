@@ -66,6 +66,11 @@
           <p>
             {{ $day->isToday() ? 'Ainda não tem nenhum hábito cadastrado' : 'Você ainda não tinha hábitos neste dia' }}
           </p>
+          @if($day->isToday())
+            <a href="{{ route('onboarding.show') }}" class="underline font-bold hover:no-underline self-start">
+              Ver sugestões de hábitos
+            </a>
+          @endif
         @endforelse
       </ul>
 

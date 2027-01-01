@@ -45,6 +45,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'onboarded_at' => 'datetime',
         ];
     }
 
@@ -54,6 +55,14 @@ class User extends Authenticatable
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value): string => Str::lower($value));
+    }
+
+    /**
+     * Who skips it stays without habits, so the habits alone cannot tell.
+     */
+    public function needsOnboarding(): bool
+    {
+        return $this->onboarded_at === null && $this->habits()->doesntExist();
     }
 
     public function habits(): HasMany

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HabitController;
+use App\Http\Controllers\OnboardingController;
     use App\Http\Controllers\OAuthController;
     use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SiteController;
@@ -28,6 +29,11 @@ Route::middleware('auth')->group(function () {
     // ACCOUNT
     Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
     Route::delete('/conta', [AccountController::class, 'destroy'])->name('account.destroy');
+
+    // ONBOARDING
+    Route::get('/boas-vindas', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::post('/boas-vindas', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::post('/boas-vindas/pular', [OnboardingController::class, 'skip'])->name('onboarding.skip');
 
     // HABITS
     Route::resource('/dashboard/habits', HabitController::class)->except('show')->whereNumber('habit');
