@@ -299,3 +299,33 @@ test('a habit cannot be given to another user', function () {
 
     expect($habit->refresh())->name->toBe('Nadar')->user_id->toBe($this->user->id);
 });
+
+test('the history tells a missed day from a day that could not be done', function () {
+    $this->travelTo('2026-03-10 09:00:00');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => '2026-03-02']);
+    $this->travelTo('2026-03-12 22:30:00');
+
+    $this->get('/dashboard/habits/historico')
+        ->assertOk()
+        ->assertSee('02/03/2026 - segunda-feira - Feito')
+        ->assertSee('09/03/2026 - segunda-feira - Ainda não existia')
+        ->assertSee('10/03/2026 - terça-feira - Não feito')
+        ->assertSee('12/03/2026 - quinta-feira - Ainda não feito')
+        ->assertSee('13/03/2026 - sexta-feira - Dia futuro');
+
+    $this->get('/dashboard/habits/historico/2025')
+        ->assertSee('31/12/2025 - quarta-feira - Ainda não existia')
+        ->assertDontSee(' - Não feito');
+});
+
+test('the history of a habit without a creation date has no day before it', function () {
+    $this->travelTo('2026-03-12');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    Habit::query()->whereKey($habit->id)->update(['created_at' => null]);
+
+    $this->get('/dashboard/habits/historico')
+        ->assertOk()
+        ->assertSee('01/01/2026 - quinta-feira - Não feito')
+        ->assertDontSee(' - Ainda não existia');
+});

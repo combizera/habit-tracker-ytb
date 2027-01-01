@@ -62,6 +62,12 @@
   background-size: 100% 2px;
 }
 
+/* Striped, like an area that is not in use: the habit did not exist, so nothing was missed */
+.habit-day-before {
+  background: repeating-linear-gradient(135deg, #A3A9B5 0 1px, #0000 1px 4px);
+  border: 1px solid #C9CEDA;
+}
+
 .toast {
   animation: toast-in .2s ease-out;
 }
