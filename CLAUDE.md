@@ -66,6 +66,9 @@ it with `DB_*` exported.
   forgotten password. The social login also proves it. An account from before, with an empty
   `email_verified_at`, loses the old password and tokens when its owner proves the email
   (`User::takeOver`).
+- **The social login of the app** starts in the browser and comes back to
+  `habittracker://auth` with a code that needs the verifier of the phone (`AppLoginCode`).
+  Never put a token in an address.
 - **Before the right code, never say if an email has an account.**
 - **The codes live in the database,** not in the cache: in production it is a file, and a
   deploy erases it.

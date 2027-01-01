@@ -8,8 +8,10 @@ use App\Actions\SavePassword;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\SavePasswordRequest;
+use App\Http\Requests\SocialLoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\AppLoginCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +34,18 @@ class TokenController extends Controller
         }
 
         return $this->signedIn($request, Auth::user(), 'Você entrou na sua conta.');
+    }
+
+    /**
+     * The last step of GitHub and Google in the app, which started in the browser.
+     */
+    public function social(SocialLoginRequest $request): JsonResponse
+    {
+        $user = AppLoginCode::user($request->validated('code'), $request->validated('verifier'));
+
+        return $user === null
+            ? new JsonResponse(['message' => SocialLoginRequest::REFUSED], Response::HTTP_UNAUTHORIZED)
+            : $this->signedIn($request, $user, 'Você entrou na sua conta.');
     }
 
     public function logout(Request $request): JsonResponse

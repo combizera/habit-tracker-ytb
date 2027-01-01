@@ -99,6 +99,13 @@ test('a provider account without a name uses the nickname', function () {
     expect(User::query()->sole()->name)->toBe('ana');
 });
 
+test('who gives up or has a problem in the provider goes back to the login', function () {
+    $this->get('/auth/github/callback?error=access_denied')->assertRedirect(route('login'))->assertSessionHas('error');
+    $this->get('/auth/github/callback?code=abc&state=wrong')->assertRedirect(route('login'))->assertSessionHas('error');
+
+    $this->assertGuest();
+});
+
 test('an unknown provider is not found', function () {
     $this->get('/auth/facebook/redirect')->assertNotFound();
     $this->get('/auth/facebook/callback')->assertNotFound();
