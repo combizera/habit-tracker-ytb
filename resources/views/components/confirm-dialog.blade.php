@@ -8,9 +8,10 @@
 
 <dialog
   id="{{ $id }}"
+  tabindex="-1"
   aria-labelledby="{{ $id }}-title"
   aria-describedby="{{ $id }}-description"
-  class="habit-shadow-lg m-auto w-[calc(100%-2rem)] max-w-md bg-white p-6 backdrop:bg-black/50"
+  class="habit-shadow-lg m-auto w-[calc(100%-2rem)] max-w-md bg-white p-6 outline-none backdrop:bg-black/50"
 >
   <form action="{{ $action }}" method="POST" class="flex flex-col gap-4">
     @csrf
@@ -30,7 +31,6 @@
         type="submit"
         formmethod="dialog"
         formnovalidate
-        autofocus
         class="habit-shadow-lg habit-btn bg-white p-2"
       >
         Cancelar
