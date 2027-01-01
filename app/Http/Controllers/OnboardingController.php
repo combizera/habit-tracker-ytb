@@ -20,13 +20,11 @@ class OnboardingController extends Controller
     public function show(Request $request): View
     {
         $user = $request->user();
-        $habits = $user->habits()->pluck('name');
-        $owned = $habits->map(fn (string $name): string => Str::lower($name));
+        $owned = $user->habits()->pluck('name')->map(fn (string $name): string => Str::lower($name));
 
         return view('onboarding', [
             'firstTime' => $user->needsOnboarding(),
             'firstName' => Str::before(trim($user->name), ' '),
-            'habits' => $habits->sortBy(fn (string $name): string => Str::lower(Str::ascii($name))),
             'suggestions' => array_filter(Habit::SUGGESTIONS, fn (string $name): bool => ! $owned->contains(Str::lower($name))),
         ]);
     }

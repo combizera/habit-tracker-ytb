@@ -24,7 +24,7 @@ test('a new account goes through the onboarding', function () {
 
     $this->followingRedirects()->post('/cadastro', [
         'name' => 'Bia Lima', 'email' => 'bia@example.com', 'password' => 'secret-password', 'password_confirmation' => 'secret-password',
-    ])->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto')->assertDontSee('Você já tem');
+    ])->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto');
 });
 
 test('the chosen habits and the own one are ready to be marked', function () {
@@ -85,7 +85,6 @@ test('doing it again only adds habits', function () {
     $this->get('/boas-vindas')->assertOk()
         ->assertDontSee('value="Beber água"', false)->assertSee('value="Dormir cedo"', false)
         ->assertDontSee('Pular por enquanto')->assertSee('Voltar sem adicionar');
-    $this->get('/boas-vindas')->assertSeeInOrder(['Você já tem (1)', 'Beber água', 'Sugestões']);
     $this->post('/boas-vindas', ['habits' => ['Dormir cedo']])->assertSessionHas('success', '1 hábito adicionado à sua lista.');
 
     expect($this->user->habits()->pluck('name')->all())->toBe(['Beber água', 'Dormir cedo'])
