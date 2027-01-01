@@ -18,6 +18,7 @@ Route::prefix('v1')->group(function(){
     Route::post('/email-code/check', [EmailCodeController::class, 'check'])->middleware('throttle:register')->name('api.code.check');
     Route::post('/register', [TokenController::class, 'register'])->middleware('throttle:register')->name('api.auth.register');
     Route::post('/login', [TokenController::class, 'login'])->middleware('throttle:login')->name('api.auth.login');
+    Route::post('/social-login', [TokenController::class, 'social'])->middleware('throttle:register')->name('api.auth.social');
 
     // AUTH
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function(){

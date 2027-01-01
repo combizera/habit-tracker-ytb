@@ -35,6 +35,7 @@ depois de 90 dias sem uso.
 | `POST` | `/email-code/check` | confere `email` e `code`, e diz em `has_account` se a conta já existe | `200` |
 | `POST` | `/register` | com `email`, `code`, `password` e `password_confirmation`, cria a conta (pede também `name`) ou troca a senha de quem já tem | `201` |
 | `POST` | `/login` | entra com `email` e `password` | `201` |
+| `POST` | `/social-login` | termina a entrada com GitHub ou Google, com `code` e `verifier` | `201` |
 | `POST` | `/logout` | remove o token usado | `200` |
 | `POST` | `/logout-all` | remove todos os tokens da pessoa | `200` |
 | `GET` | `/account` | dados da pessoa | `200` |
@@ -62,6 +63,14 @@ Toda resposta tem `success`. Criar conta e entrar respondem assim, e `/account` 
   "data": { "id": 1, "name": "Ana", "email": "ana@example.com", "needs_onboarding": true }
 }
 ```
+
+Para entrar com GitHub ou Google, o app:
+
+1. Cria um `verifier` aleatório, de 43 a 128 letras e números, e guarda.
+2. Abre no navegador `/auth/github/redirect?challenge=...` (ou `google`), fora de `/api/v1`. O
+   `challenge` é o SHA-256 do `verifier`, em base64url e sem `=`.
+3. Recebe a volta em `habittracker://auth?code=...`, ou `?error=...&message=...`.
+4. Envia o `code`, que vale um minuto, e o `verifier` para `/social-login`.
 
 Um hábito vem dentro de `data`:
 
