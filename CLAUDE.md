@@ -1,26 +1,144 @@
-# Habit Tracker
+# CLAUDE.md — Habit Tracker
 
-App de hábitos em Laravel, Blade e Tailwind, com JavaScript puro. Como instalar, testar e publicar está no `README.md`.
+## What it is
 
-## Princípios
-- O foco é o MVP: resolver o básico da web, depois criar a API e só então o app iOS, em outro repositório.
-- Continuar com Blade e JavaScript pequeno. Não trocar por Vue ou React.
-- A API fica neste projeto e usa as mesmas regras do site.
+Habit tracker: a person creates habits, marks them as done each day and sees the
+year in a grid. Delivery order, one phase at a time:
+
+1. Improve the web app (MVP: the basics, done well)
+2. API, in this same project
+3. Native iOS app, in its own repository
+
+## Stack
+
+- PHP 8.6 / Laravel 13, Blade, Tailwind v4, plain JavaScript (Vite)
+- Sanctum (API tokens), Socialite (GitHub and Google login)
+- PostgreSQL 17+; tests on SQLite in-memory
+- Pest (tests) / Pint (code style, Laravel preset)
+- Hosted on Laravel Cloud
+
+Setup, tests and deploy are explained in `README.md`.
+
+## Commands
+
+- `composer dev` — server and Vite
+- `composer test` — the whole suite
+- `vendor/bin/pint <files>` — code style, only on the files you touched
+- `npm run build` — production assets
+
+Real env vars override `phpunit.xml`, and the suite wipes its database: never run
+it with `DB_*` exported.
+
+## Decisions
+
+- **Propose before building anything structural:** a new package, a new table or
+  column, a new module. Present a recommendation and wait for the answer. Small
+  changes inside an agreed plan go ahead.
+- **What the owner says becomes a rule.** A standard, a correction or something
+  that made us redo work goes into this file in the same PR, without waiting to
+  be asked. Record what holds for future work, not one-off choices.
+- **Stay with Blade and small JavaScript.** No Vue, React or Livewire.
+- **Keep it simple.** No layer, abstraction or setting before a real need.
+
+## Architecture
+
+- **Thin controllers:** validate in a Form Request, authorize with a Policy, answer.
+- **Logic used by both the site and the API lives in one Action** (`app/Actions`),
+  never copied between controllers. Create the folder with the first one.
+- **Every query starts from the user** (`$user->habits()`), and every route that
+  receives a habit authorizes it. Hiding a button is never the gate.
+- Use `$request->validated()`, never `$request->all()`.
+- **API:** routes under `/api/v1`, answers through API Resources, lists with an
+  explicit order. Writes are safe to repeat: send the wanted state ("done on this
+  date"), not "toggle".
+- **Dates:** `completed_at` is a date without time, one row per habit and day. The
+  app timezone is `America/Sao_Paulo`.
+
+## Conventions
+
+### Language
+
+- Code, comments, test names and commits in English
+- Everything the user reads in Brazilian Portuguese, with simple words
+
+### Code style
+
+- `declare(strict_types=1)` in new PHP files
+- Type declarations on parameters, return types and properties
+- Strict comparison only (`===`, `!==`)
+- Import classes with `use`, never inline full names
+- Comments explain why, not what
+
+### Migrations
+
+- Create them with `php artisan make:migration`; never edit or rename one that
+  already ran
+- They must work on Postgres and on SQLite
+
+### Frontend
+
+- Pieces used more than once become a Blade component in `resources/views/components`
+- Tailwind first; plain CSS only for what utilities cannot express
+- One small file per behavior in `resources/js`, connected by `data-*` attributes
+- Prefer the native element (`<dialog>`, `<details>`) to a library
+- In a component attribute, pass user text with `:title="$name"`: `title="{{ $name }}"`
+  escapes it twice
 
 ## UX
-Toda interação precisa ter uma boa UX, mesmo quando a tarefa não pede. Antes de entregar, usar a tela como uma pessoa usaria, no desktop e no celular.
 
-- **Diálogos:** usar o componente `confirm-dialog`. Fecham no "Cancelar", no Esc e ao clicar fora. Abrem sem nenhum botão destacado e, ao fechar, devolvem o foco a quem abriu.
-- **Ações destrutivas:** sempre pedir confirmação, dizendo o que será perdido.
-- **Ações frequentes:** resposta na hora, sem recarregar a página.
-- **Área de clique:** o item inteiro é clicável, não só o checkbox ou o ícone.
-- **Teclado e leitor de tela:** tudo funciona pelo teclado, e botões só com ícone têm `aria-label`.
-- **Textos longos:** não podem estourar o layout. Conferir em 375px.
-- **Visual:** manter a identidade atual, com laranja, borda preta e sombra dura (`habit-shadow-lg`, `habit-btn`).
+Every interaction must feel right, even when the task does not ask for it. Before
+delivering, use the screen as a person would, on desktop and on a phone.
 
-## Fluxo de trabalho
-- `main` é a produção. Os PRs vão para a `develop`, e as melhorias sobem juntas em um PR da `develop` para a `main`, para gastar menos deploys.
-- O GitHub só fecha issues em PRs para a `main`: listar os `Closes #n` nesse PR final.
-- Commits em inglês, no padrão Conventional Commits, só com a linha de assunto e sem coautor.
-- PRs com título `[FEAT] ...` ou `[FIX] ...` em inglês e descrição em português, com `## Resumo` e, se preciso, `## Deploy`.
-- Ao abrir um PR, rodar a branch localmente com um banco descartável e o seeder, e abrir a tela alterada no navegador. O usuário do seeder está em `database/seeders/UserSeeder.php`.
+- **Dialogs** use `confirm-dialog`. They close with "Cancelar", with Esc and with a
+  click outside. They open with no button highlighted, and give the focus back to
+  what opened them.
+- **Destructive actions always ask first** and say what will be lost.
+- **Frequent actions answer at once,** without reloading the page. When the server
+  refuses, the screen goes back and says why.
+- **The whole item is clickable,** not only its checkbox or icon.
+- **Interactive elements show it:** `cursor-pointer` and a hover state.
+- **Everything works with the keyboard.** A button with only an icon has an
+  `aria-label`.
+- **Long text never breaks the layout.** Check at 375px.
+- **Empty screens say what to do next.**
+- **Keep the visual identity:** orange, black borders and hard shadows
+  (`habit-shadow-lg`, `habit-btn`).
+
+## Security
+
+The repository is public: no secret, real user data or internal address in code,
+tests, issues or PRs.
+
+- Every form that authenticates, creates an account or sends an e-mail has a named
+  rate limiter in `AppServiceProvider`
+- Errors never show how the system works
+- Secrets live only in `.env`; `.env.example` has names and safe defaults
+
+## Tests
+
+- Every feature and every fix comes with a test, in Pest with `test()`
+- Cover the access to another person's habit on every new route
+- No Postgres-only SQL: the suite runs on SQLite
+- What only the browser shows (focus, dialogs, layout) is checked in the browser
+  before the PR
+
+## Git workflow
+
+- `main` is production. Branch from `develop`, and PRs target `develop`
+- Improvements go to `main` together, in one PR from `develop`, to spend fewer deploys
+- GitHub closes issues only from PRs to `main`: list every `Closes #n` there
+- Small PRs, one subject each
+
+### Commits
+
+- Conventional Commits in English: `type(scope): description`
+- Subject line only: no body and no `Co-Authored-By`
+
+### Pull requests
+
+- Title `[FEAT] ...` or `[FIX] ...` in English; description in Portuguese, with
+  `## Resumo` and, when something is needed to publish, `## Deploy`
+- No "Generated with" footer
+- After opening one, run the branch locally on a disposable database with
+  `migrate:fresh --seed`, and open the changed screen in the browser, signed in
+  with the user of `UserSeeder`
