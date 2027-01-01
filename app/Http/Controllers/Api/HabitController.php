@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\MarkHabit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HabitRequest;
+use App\Http\Requests\LogHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Http\Resources\HabitResource;
 use App\Models\Habit;
@@ -43,5 +45,15 @@ class HabitController extends Controller
         $habit->delete();
 
         return new JsonResponse(['message' => 'Hábito removido com sucesso!']);
+    }
+
+    public function log(LogHabitRequest $request, Habit $habit, MarkHabit $markHabit): JsonResponse
+    {
+        $date = $request->validated('date');
+        $completed = $request->boolean('completed');
+
+        $markHabit->execute($habit, $date, $completed);
+
+        return new JsonResponse(['data' => ['id' => $habit->id, 'date' => $date, 'completed' => $completed]]);
     }
 }

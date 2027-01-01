@@ -28,6 +28,21 @@ class LogHabitRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'date.required' => 'Informe o dia.',
+            'date.date_format' => 'O dia deve existir e estar no formato AAAA-MM-DD.',
+            'date.after_or_equal' => 'Só dá para marcar os últimos '.Habit::DAYS_BACK.' dias.',
+            'date.before_or_equal' => 'Não dá para marcar um dia futuro.',
+            'completed.required' => 'Informe se o hábito foi feito.',
+            'completed.boolean' => 'O campo completed deve ser true ou false.',
+        ];
+    }
+
+    /**
      * @return array<int, callable(Validator): void>
      */
     public function after(): array

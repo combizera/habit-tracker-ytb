@@ -61,6 +61,20 @@ class Habit extends Model
     }
 
     /**
+     * The day of the address, or null when it does not exist or cannot be marked anymore.
+     */
+    public static function openDay(string $date): ?Carbon
+    {
+        if (! Carbon::canBeCreatedFromFormat($date, 'Y-m-d')) {
+            return null;
+        }
+
+        $day = Carbon::createFromFormat('!Y-m-d', $date);
+
+        return $day->toDateString() === $date && $day->betweenIncluded(self::firstOpenDay(), Carbon::today()) ? $day : null;
+    }
+
+    /**
      * A habit does not exist before the day it was created. A day that already has a mark stays open,
      * and so does a habit without a creation date, which an import can bring.
      */

@@ -36,11 +36,42 @@ cabeçalho `Authorization: Bearer <token>` das outras chamadas.
 | `GET` | `/habits/{id}` | mostra um hábito | `200` |
 | `PUT` ou `PATCH` | `/habits/{id}` | troca o `name` | `200` |
 | `DELETE` | `/habits/{id}` | exclui o hábito e as marcações dele | `200` |
+| `GET` | `/days/{data}` | hábitos de um dia e se foram feitos; sem data, hoje | `200` |
+| `PUT` | `/habits/{id}/log` | marca ou desmarca, com `date` e `completed` | `200` |
+| `GET` | `/history/{ano}` | dias feitos de cada hábito no ano; sem ano, o atual | `200` |
 
 Toda resposta tem `success`. Um hábito vem dentro de `data`:
 
 ```json
 { "success": true, "data": { "id": 1, "name": "Ler", "created_at": "2027-01-01T22:30:00-03:00" } }
+```
+
+O dia traz o anterior e o próximo que podem ser abertos, ou `null`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "date": "2027-01-01",
+    "previous_date": "2026-12-31",
+    "next_date": null,
+    "habits": [{ "id": 1, "name": "Ler", "created_at": "2026-12-20T08:00:00-03:00", "completed": true }]
+  }
+}
+```
+
+O histórico traz só os dias feitos. Um dia antes do `created_at` ainda não existia para o
+hábito:
+
+```json
+{
+  "success": true,
+  "data": {
+    "year": 2027,
+    "years": [2025, 2026, 2027],
+    "habits": [{ "id": 1, "name": "Ler", "created_at": "2026-12-20T08:00:00-03:00", "completed_dates": ["2027-01-01"] }]
+  }
+}
 ```
 
 Erros têm `success: false` e `message`: `401` sem token válido, `403` hábito de outra pessoa, `404` não
