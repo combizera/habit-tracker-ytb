@@ -100,6 +100,11 @@ owner to find it.
 - **Dialogs** use `confirm-dialog`. They close with "Cancelar", with Esc and with a
   click outside. They open with no button highlighted, and give the focus back to
   what opened them.
+- **The header has one style:** same height (44px), same borders and outline icons of
+  the same family. Only the main action of the page stays on it; the account, GitHub
+  and sign out live in `account-menu`. The flame is the logo.
+- **Menus** use `<details data-menu>`. They close with Esc, with a click outside and
+  when the focus leaves.
 - **Destructive actions always ask first** and say what will be lost. Deleting the
   account also asks for the email, never the password: accounts from the social login
   do not know theirs.

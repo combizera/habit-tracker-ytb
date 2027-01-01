@@ -91,5 +91,15 @@ test('the header leads to the habits only where they are not on the screen', fun
     $this->get('/dashboard/habits')->assertDontSee($link, false)->assertSee('Minha conta');
 
     auth()->logout();
-    $this->get('/')->assertDontSee($link, false)->assertDontSee('Minha conta')->assertSee('Cadastrar');
+    $this->get('/')->assertDontSee($link, false)->assertDontSee('Minha conta')->assertSee('Criar conta');
 });
+
+test('the account menu shows who is signed in and how to sign out', function (string $name, string $initial) {
+    $this->user->update(['name' => $name]);
+
+    $this->get('/dashboard/habits')
+        ->assertSeeInOrder(['data-menu', $initial, 'ana@example.com', route('account.show'), config('app.repository'), route('auth.logout')], false);
+
+    auth()->logout();
+    $this->get('/')->assertDontSee('data-menu', false)->assertSee('Entrar');
+})->with(['accent' => ['érica', 'É'], 'no name' => ['', 'A']]);
