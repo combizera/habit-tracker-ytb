@@ -6,34 +6,33 @@
     {{-- CONTENT --}}
     <div class="flex flex-col gap-4 items-start">
       <x-title>
-        {{ \Carbon\Carbon::now()->locale('pt_BR')->translatedFormat('l, d \d\e F') }}
+        {{ $today->locale('pt_BR')->translatedFormat('l, d \d\e F') }}
       </x-title>
 
-      <ul class="flex flex-col gap-2 w-full">
+      <ul class="flex flex-col gap-3 w-full">
         @forelse($habits as $item)
-          <li class="habit-shadow-lg p-2 bg-[#FFDAAC]">
-            <form
-              action="{{ route('habits.toggle', $item->id) }}"
-              method="POST"
-              class="flex gap-2 items-center"
-              id="form-{{ $item->id }}"
-            >
+          <li>
+            <form action="{{ route('habits.log', $item) }}" method="POST" data-habit-check>
               @csrf
+              @method('PUT')
+              <input type="hidden" name="date" value="{{ $today->toDateString() }}">
 
-              <input
-                type="checkbox"
-                class="w-5 h-5" {{ $item->is_completed ? 'checked' : '' }}
-                {{ $item->wasCompletedToday() ? 'checked' : '' }}
-                onchange="document.getElementById('form-{{ $item->id }}').submit()"
-              />
-              <p class="font-bold text-lg">
-                {{ $item->name }}
-              </p>
+              <label class="habit-card habit-shadow-lg p-3 bg-[#FFDAAC] flex gap-3 items-center cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  class="shrink-0 cursor-pointer"
+                  autocomplete="off"
+                  @checked($item->wasCompletedOn($today))
+                />
+                <span class="font-bold text-lg min-w-0 wrap-anywhere">
+                  <span class="habit-card-name">{{ $item->name }}</span>
+                </span>
+              </label>
             </form>
           </li>
         @empty
           <p>
-            Ainda não tem nenhuma hábito cadastrado
+            Ainda não tem nenhum hábito cadastrado
           </p>
         @endforelse
       </ul>

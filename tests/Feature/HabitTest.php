@@ -51,7 +51,7 @@ test('a user renames a habit', function () {
 
 test('a user removes a habit and its logs', function () {
     $habit = $this->user->habits()->create(['name' => 'Ler']);
-    $this->post("/dashboard/habits/{$habit->id}/toggle");
+    $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => '2026-03-10']);
 
     $this->delete("/dashboard/habits/{$habit->id}")->assertRedirect(route('habits.index'));
 
@@ -80,21 +80,72 @@ test('a user cannot touch the habit of another user', function (string $method, 
     'edit' => ['GET', '/edit'],
     'update' => ['PUT', ''],
     'delete' => ['DELETE', ''],
-    'toggle' => ['POST', '/toggle'],
+    'log' => ['PUT', '/log'],
 ]);
 
-test('the toggle marks and unmarks the habit of the day', function () {
+test('a habit is marked and unmarked, and repeating the request changes nothing', function () {
     $this->travelTo('2026-03-10 22:30:00');
     $habit = $this->user->habits()->create(['name' => 'Ler']);
+    $send = fn (bool $completed) => $this
+        ->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-10', 'completed' => $completed])
+        ->assertNoContent();
 
-    $this->post("/dashboard/habits/{$habit->id}/toggle")->assertSessionHas('success');
+    $send(true);
+    $send(true);
     $log = HabitLog::query()->sole();
     expect($log->user_id)->toBe($this->user->id)
         ->and($log->completed_at)->toBe('2026-03-10')
-        ->and($habit->fresh()->wasCompletedToday())->toBeTrue();
+        ->and($habit->fresh()->wasCompletedOn(today()))->toBeTrue();
 
-    $this->post("/dashboard/habits/{$habit->id}/toggle")->assertSessionHas('warning');
+    $send(false);
+    $send(false);
     $this->assertDatabaseEmpty('habit_logs');
+});
+
+test('a page left open marks the day it shows, not the day of the click', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->travelTo('2026-03-10 23:59:00');
+    $this->get('/dashboard/habits')->assertSee('name="date" value="2026-03-10"', false);
+
+    $this->travelTo('2026-03-11 00:01:00');
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-10', 'completed' => true])->assertNoContent();
+
+    expect(HabitLog::query()->sole()->completed_at)->toBe('2026-03-10');
+});
+
+test('unmarking a day keeps the other days and the other habits', function () {
+    $this->travelTo('2026-03-10');
+    [$read, $run] = [$this->user->habits()->create(['name' => 'Ler']), $this->user->habits()->create(['name' => 'Correr'])];
+    foreach ([[$read, '2026-03-09'], [$read, '2026-03-10'], [$run, '2026-03-10']] as [$habit, $day]) {
+        $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => $day]);
+    }
+
+    $this->putJson("/dashboard/habits/{$read->id}/log", ['date' => '2026-03-10', 'completed' => false])->assertNoContent();
+
+    expect($read->habitLogs()->pluck('completed_at')->all())->toBe(['2026-03-09'])
+        ->and($run->habitLogs()->count())->toBe(1);
+});
+
+test('a log with an invalid day or state is refused', function (array $data, string $field) {
+    $this->travelTo('2026-03-10');
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+
+    $this->putJson("/dashboard/habits/{$habit->id}/log", $data)->assertUnprocessable()->assertJsonValidationErrors($field);
+
+    $this->assertDatabaseEmpty('habit_logs');
+})->with([
+    'future' => [['date' => '2026-03-11', 'completed' => true], 'date'],
+    'not a day' => [['date' => '2026-02-30', 'completed' => true], 'date'],
+    'no day' => [['completed' => true], 'date'],
+    'no state' => [['date' => '2026-03-10'], 'completed'],
+]);
+
+test('a guest cannot mark a habit', function () {
+    $habit = $this->user->habits()->create(['name' => 'Ler']);
+    auth()->logout();
+
+    $this->putJson("/dashboard/habits/{$habit->id}/log", ['date' => '2026-03-10', 'completed' => true])->assertUnauthorized();
 });
 
 test('the history shows the first and the last day of the selected year only', function () {
@@ -126,7 +177,7 @@ test('a habit id that is not a number is not found', function () {
     $this->get('/dashboard/habits/abc/edit')->assertNotFound();
     $this->put('/dashboard/habits/abc', ['name' => 'Ler'])->assertNotFound();
     $this->delete('/dashboard/habits/abc')->assertNotFound();
-    $this->post('/dashboard/habits/abc/toggle')->assertNotFound();
+    $this->put('/dashboard/habits/abc/log')->assertNotFound();
 });
 
 test('a habit cannot be given to another user', function () {

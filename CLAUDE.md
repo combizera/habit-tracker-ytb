@@ -95,12 +95,18 @@ delivering, use the screen as a person would, on desktop and on a phone.
 - **Destructive actions always ask first** and say what will be lost.
 - **Frequent actions answer at once,** without reloading the page. When the server
   refuses, the screen goes back and says why.
+- **A saved action confirms with a toast** (`showToast`), one at a time, never over
+  the menu.
 - **The whole item is clickable,** not only its checkbox or icon.
 - **Interactive elements show it:** `cursor-pointer` and a hover state.
 - **Everything works with the keyboard.** A button with only an icon has an
   `aria-label`.
+- **The focus outline is only for the keyboard** (`:focus-visible`). A mouse click
+  never leaves an item highlighted.
 - **Long text never breaks the layout.** Check at 375px.
 - **Empty screens say what to do next.**
+- **Done looks like a win, never like something disabled:** filled with orange, the
+  color of a done day in the history, with a black line over the name. No faded text.
 - **Keep the visual identity:** orange, black borders and hard shadows
   (`habit-shadow-lg`, `habit-btn`).
 
