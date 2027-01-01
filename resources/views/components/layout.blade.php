@@ -28,7 +28,7 @@
     @vite('resources/css/app.css')
   </head>
 
-  <body @class(['font-mono relative habit-bg min-h-dvh flex flex-col justify-between', 'max-md:pb-16' => $hasTabBar])>
+  <body @class(['font-mono relative habit-bg min-h-dvh flex flex-col justify-between', 'max-md:pb-13' => $hasTabBar])>
     {{-- HEADER --}}
     @unless($bare)
       <x-header />
