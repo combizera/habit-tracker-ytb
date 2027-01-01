@@ -124,6 +124,13 @@ owner to find it.
   `aria-label`.
 - **The focus outline is only for the keyboard** (`:focus-visible`). A mouse click
   never leaves an item highlighted.
+- **On a phone the menu is the `tab-bar`,** always at the bottom; on larger screens, the
+  `navbar`. Everything to touch is at least 44px high, except links inside a sentence.
+- **Every form screen has a way back** ("Cancelar"), keeps what was typed after an error
+  and goes back to the list the person came from.
+- **Text fields use `x-field`** (label, error and `id` together), with `autocomplete`, so
+  the phone can fill them in.
+- **No hover on a touch screen:** in plain CSS, put it inside `@media (hover: hover)`.
 - **Long text never breaks the layout.** Check at 375px.
 - **Empty screens say what to do next.**
 - **Done looks like a win, never like something disabled:** filled with orange, the

@@ -1,8 +1,8 @@
-<x-layout>
-  <main class="py-10 px-4">
+<x-layout title="Entrar">
+  <main class="py-6 md:py-10 px-4">
     {{-- CARD --}}
     <x-card
-      title="Login"
+      title="Entrar"
       resume="Entre na sua conta para gerenciar seus hábitos"
     >
       {{-- SOCIAL --}}
@@ -12,56 +12,20 @@
       <form action="{{ route('login') }}" method="POST" class="flex flex-col gap-4">
         @csrf
 
-        <div class="flex flex-col-reverse gap-2">
-          <input
-            type="email"
-            name="email"
-            value="{{ old('email') }}"
-            placeholder="your@email.com"
-            @class(['border-red-500' => $errors->has('email')])
-            required
-          >
-          <label for="email">
-            Email
-          </label>
-          @error('email')
-          <p class="text-red-500 text-sm">
-            {{ $message }}
-          </p>
-          @enderror
-        </div>
+        <x-field name="email" type="email" label="E-mail" :value="is_string(old('email')) ? old('email') : ''" placeholder="voce@email.com" autocomplete="username" required />
 
-        <div class="flex flex-col-reverse gap-2">
-          <input
-            type="password"
-            name="password"
-            placeholder="********"
-            @class(['border-red-500' => $errors->has('password')])
-            required
-          >
-          <label for="password">
-            Senha
-          </label>
-          @error('password')
-          <p class="text-red-500 text-sm">
-            {{ $message }}
-          </p>
-          @enderror
-        </div>
+        <x-field name="password" type="password" label="Senha" placeholder="********" autocomplete="current-password" required />
 
         {{-- REMEMBER ME --}}
-        <div class="flex items-center gap-2">
+        <label class="flex items-center gap-2 min-h-11 cursor-pointer select-none">
           <input
             type="checkbox"
             name="remember"
-            id="remember"
-            {{ old('remember') ? 'checked' : '' }}
-            class="w-4 h-4 cursor-pointer"
+            @checked(old('remember'))
+            class="w-5 h-5 cursor-pointer"
           >
-          <label for="remember" class="cursor-pointer select-none">
-            Lembrar de mim
-          </label>
-        </div>
+          Lembrar de mim
+        </label>
 
         <button
           type="submit"
@@ -73,8 +37,8 @@
 
       <p class="text-center">
         Ainda não tem uma conta?
-        <a href="{{ route('register') }}" class="hover:underline hover:opacity-80 transition text-habit-orange">
-          Registre-se
+        <a href="{{ route('register') }}" class="inline-flex items-center min-h-11 font-bold underline hover:no-underline">
+          Criar conta
         </a>
       </p>
     </x-card>

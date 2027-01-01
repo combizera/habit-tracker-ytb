@@ -1,4 +1,4 @@
-<nav>
+<nav aria-label="Páginas" class="hidden md:block">
   <ul class="flex flex-wrap gap-4 items-center ">
     <li>
       <a href="{{ route('habits.index') }}" class="{{ Route::is('habits.index') ? 'font-bold underline' : '' }} text-md border-r-2 border-habit-orange pr-2 hover:underline">
@@ -11,9 +11,9 @@
       </a>
     </li>
     <li>
-      <a href="#" class="text-md border-r-2 border-habit-orange pr-2 hover:underline cursor-not-allowed">
+      <span class="text-md border-r-2 border-habit-orange pr-2 cursor-not-allowed" title="Em breve">
         Calendário 🔒
-      </a>
+      </span>
     </li>
     <li>
       <a href="{{ route('habits.settings') }}" class="{{ Route::is('habits.settings') ? 'font-bold underline' : '' }} text-md hover:underline">

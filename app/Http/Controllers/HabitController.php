@@ -84,7 +84,7 @@ class HabitController extends Controller
         $habit->update($request->validated());
 
         return redirect()
-            ->route('habits.index')
+            ->route('habits.settings')
             ->with('success', 'Hábito atualizado com sucesso!');
     }
 
@@ -98,7 +98,7 @@ class HabitController extends Controller
         $habit->delete();
 
         return redirect()
-            ->route('habits.index')
+            ->route('habits.settings')
             ->with('warning', 'Hábito removido com sucesso!');
     }
 
