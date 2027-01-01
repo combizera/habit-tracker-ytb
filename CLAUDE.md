@@ -125,6 +125,10 @@ owner to find it.
 - **Empty screens say what to do next.**
 - **Done looks like a win, never like something disabled:** filled with orange, the
   color of a done day in the history, with a black line over the name. No faded text.
+- **Not done is only for a day that could have been done.** In the history, a day before
+  the habit existed is striped and a future day is an empty outline. Every state has its
+  own shape, not only a color, and is named in the legend and in the `title`.
+- **A wide grid opens on the most recent day** on a phone, not on January.
 - **Keep the visual identity:** orange, black borders and hard shadows
   (`habit-shadow-lg`, `habit-btn`).
 
