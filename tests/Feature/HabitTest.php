@@ -95,7 +95,7 @@ test('a habit is marked and unmarked, and repeating the request changes nothing'
     $log = HabitLog::query()->sole();
     expect($log->user_id)->toBe($this->user->id)
         ->and($log->completed_at)->toBe('2026-03-10')
-        ->and($habit->fresh()->wasCompletedToday())->toBeTrue();
+        ->and($habit->fresh()->wasCompletedOn(today()))->toBeTrue();
 
     $send(false);
     $send(false);

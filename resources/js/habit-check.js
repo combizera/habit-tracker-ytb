@@ -4,7 +4,8 @@ const SESSION_EXPIRED = [401, 419];
 
 document.querySelectorAll('[data-habit-check]').forEach(($form) => {
   const $checkbox = $form.querySelector('input[type=checkbox]');
-  let saved = $checkbox.checked;
+  // What the server sent, even if the person clicked before this script loaded
+  let saved = $checkbox.defaultChecked;
   let saving = false;
 
   const send = async (completed) => {
@@ -56,4 +57,8 @@ document.querySelectorAll('[data-habit-check]').forEach(($form) => {
 
   $checkbox.addEventListener('change', save);
   $form.addEventListener('submit', (event) => event.preventDefault());
+
+  if ($checkbox.checked !== saved) {
+    save();
+  }
 });
