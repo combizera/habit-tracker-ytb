@@ -1,5 +1,5 @@
 <x-layout :title="$firstTime ? 'Boas-vindas' : 'Escolher hábitos'">
-  <main class="max-w-2xl mx-auto py-10 px-4 min-h-[80vh] w-full">
+  <main class="max-w-2xl mx-auto py-6 md:py-10 px-4 w-full grow">
     <h1 class="font-bold text-2xl md:text-3xl wrap-anywhere">
       {{ $firstTime ? "Oi, {$firstName}!" : 'Escolher hábitos' }}
     </h1>
@@ -54,7 +54,6 @@
           autocomplete="off"
           placeholder="Ex: Caminhar 20 minutos"
           @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
-          @class(['border-red-500' => $errors->has('name')])
         >
         @error('name')
           <p id="name-error" class="text-red-600 text-sm">{{ $message }}</p>

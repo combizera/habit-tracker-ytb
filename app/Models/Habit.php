@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Habit extends Model
 {
@@ -40,9 +42,36 @@ class Habit extends Model
         return $this->hasMany(HabitLog::class);
     }
 
+    /**
+     * Sorted here because the order of the database depends on its collation.
+     *
+     * @param  Collection<int, self>  $habits
+     * @return Collection<int, self>
+     */
+    public static function alphabetically(Collection $habits): Collection
+    {
+        return $habits
+            ->sortBy(fn (self $habit): string => Str::lower(Str::ascii($habit->name)))
+            ->values();
+    }
+
     public static function firstOpenDay(): Carbon
     {
         return Carbon::today()->subDays(self::DAYS_BACK);
+    }
+
+    /**
+     * The day of the address, or null when it does not exist or cannot be marked anymore.
+     */
+    public static function openDay(string $date): ?Carbon
+    {
+        if (! Carbon::canBeCreatedFromFormat($date, 'Y-m-d')) {
+            return null;
+        }
+
+        $day = Carbon::createFromFormat('!Y-m-d', $date);
+
+        return $day->toDateString() === $date && $day->betweenIncluded(self::firstOpenDay(), Carbon::today()) ? $day : null;
     }
 
     /**

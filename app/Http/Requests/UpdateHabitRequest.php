@@ -32,7 +32,7 @@ class UpdateHabitRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'O campo é obrigatorio',
+            'name.required' => 'O campo é obrigatório',
             'name.max' => 'Deve ter no máximo 255 caracteres',
             'name.string' => 'Deve ser texto',
             'name.unique' => 'Você já possui um hábito com esse nome',

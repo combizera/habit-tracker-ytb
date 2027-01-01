@@ -5,14 +5,14 @@
 Habit tracker: a person creates habits, marks them as done each day and sees the
 year in a grid. Delivery order, one phase at a time:
 
-1. Improve the web app (MVP: the basics, done well)
-2. API, in this same project
-3. Native iOS app, in its own repository
+1. Improve the web app (MVP: the basics, done well): done
+2. API, in this same project: done
+3. Native iOS app, in its own repository: next
 
 ## Stack
 
 - PHP 8.6 / Laravel 13, Blade, Tailwind v4, plain JavaScript (Vite)
-- Sanctum (API tokens), Socialite (GitHub and Google login)
+- Sanctum (API tokens), Socialite (GitHub and Google login), Resend (email)
 - PostgreSQL 17+; tests on SQLite in-memory
 - Pest (tests) / Pint (code style, Laravel preset)
 - Hosted on Laravel Cloud
@@ -40,6 +40,28 @@ it with `DB_*` exported.
 - **Stay with Blade and small JavaScript.** No Vue, React or Livewire.
 - **Keep it simple.** No layer, abstraction or setting before a real need.
 
+## Releases
+
+A release is one improvement, complete everywhere the person uses the product:
+
+1. **Site on a computer**
+2. **Site on a phone**
+3. **API**
+4. **iOS app**, in its own repository
+
+- **Plan the four before writing code,** whichever one the request talks about. When one
+  does not apply, say why in the PR. Never leave it out in silence.
+- **The first three go out together.** They can be separate small PRs to `develop`, and
+  `develop` only goes to `main` when all of them are there. An improvement never waits
+  half done in `develop`.
+- **The app comes right after the server,** never before: it needs the API in production
+  and the review of the App Store. Open its issue in the same release.
+- **Once the app is published, the API only grows.** Old versions stay installed: add
+  fields and routes, and never rename, remove or change the meaning of one. What breaks an
+  old app goes to `/api/v2`.
+- **The PR to `main` has one line for each of the four,** with what changed or why nothing
+  did.
+
 ## Architecture
 
 - **Thin controllers:** validate in a Form Request, authorize with a Policy, answer.
@@ -50,12 +72,28 @@ it with `DB_*` exported.
 - Use `$request->validated()`, never `$request->all()`.
 - **API:** routes under `/api/v1`, answers through API Resources, lists with an
   explicit order. Writes are safe to repeat: send the wanted state ("done on this
-  date"), not "toggle".
+  date"), not "toggle". Authorize in the route (`->can()`), so it comes before the
+  validation. Route names start with `api.`, or they replace the ones of the site.
+  Every answer has `success`, added by `AddSuccessToApi` and never by hand, so no empty
+  `204`. Every signed-in route has `throttle:api`.
+  A token ends after 90 days without use, never while the person uses the app. The README lists the routes.
 - **Dates:** `completed_at` is a date without time, one row per habit and day. The
   app timezone is `America/Sao_Paulo`.
 - **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear
   and cannot be marked before that. Days up to `Habit::DAYS_BACK` can be marked; older
   ones belong to the future calendar.
+
+- **Nobody gets an account without proving the email.** Email, code, password: the same steps
+  (`SendEmailCode`, `CheckEmailCode`, `SavePassword`) create an account and change a
+  forgotten password. The social login also proves it. An account from before, with an empty
+  `email_verified_at`, loses the old password and tokens when its owner proves the email
+  (`User::takeOver`).
+- **The social login of the app** starts in the browser and comes back to
+  `habittracker://auth` with a code that needs the verifier of the phone (`AppLoginCode`).
+  Never put a token in an address.
+- **Before the right code, never say if an email has an account.**
+- **The codes live in the database,** not in the cache: in production it is a file, and a
+  deploy erases it.
 
 - **The onboarding** opens from "Hoje" while `User::needsOnboarding()`. It can be done
   again from the account: it only adds habits, never removes. No tour library.
@@ -124,6 +162,13 @@ owner to find it.
   `aria-label`.
 - **The focus outline is only for the keyboard** (`:focus-visible`). A mouse click
   never leaves an item highlighted.
+- **On a phone the menu is the `tab-bar`,** always at the bottom; on larger screens, the
+  `navbar`. Everything to touch is at least 44px high, except links inside a sentence.
+- **Every form screen has a way back** ("Cancelar"), keeps what was typed after an error
+  and goes back to the list the person came from.
+- **Text fields use `x-field`** (label, error and `id` together), with `autocomplete`, so
+  the phone can fill them in.
+- **No hover on a touch screen:** in plain CSS, put it inside `@media (hover: hover)`.
 - **Long text never breaks the layout.** Check at 375px.
 - **Empty screens say what to do next.**
 - **Done looks like a win, never like something disabled:** filled with orange, the
@@ -132,6 +177,9 @@ owner to find it.
   the habit existed is striped and a future day is an empty outline. Every state has its
   own shape, not only a color, and is named in the legend and in the `title`.
 - **A wide grid opens on the most recent day** on a phone, not on January.
+- **The emails do not copy the site:** white card, system font and a little orange, with the
+  flame always beside the name. Images go inside the email, as PNG.
+- **When a new visual is uncertain, show three options** before choosing one.
 - **Keep the visual identity:** orange, black borders and hard shadows
   (`habit-shadow-lg`, `habit-btn`).
 

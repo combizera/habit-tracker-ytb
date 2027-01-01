@@ -36,8 +36,21 @@
   transition: .3s ease;
 }
 
-.habit-shadow-lg:hover {
+/* A touch has no hover: the browser would keep it on the last thing touched */
+@media (hover: hover) {
+  .habit-shadow-lg:hover {
+    box-shadow: 0 0 0 #000;
+  }
+}
+
+.habit-shadow-lg:active {
   box-shadow: 0 0 0 #000;
+}
+
+/* Two quick touches are two clicks, not a zoom */
+a, button, label, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* A habit that is done fills with orange, the color of a done day in the history */
@@ -79,15 +92,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .habit-card,
-  .habit-card-name,
-  .habit-card input[type=checkbox],
-  .toast {
-    animation: none;
-    transition: none;
-  }
-}
 
 .slider-track {
   animation: scroll 30s linear infinite;
@@ -103,6 +107,17 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .slider-track,
+  .habit-card,
+  .habit-card-name,
+  .habit-card input[type=checkbox],
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
 .faq [open]{
   span {
     transform: rotate(45deg);
@@ -115,6 +130,10 @@ button[type=submit] {
 
 input {
   @apply ring-2 ring-transparent transition-all bg-white p-2 border-2 border-black;
+}
+
+input[aria-invalid=true] {
+  @apply border-red-500;
 }
 
 input:focus-visible {

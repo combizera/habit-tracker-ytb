@@ -44,7 +44,7 @@ test('a user renames a habit', function () {
     $habit = $this->user->habits()->create(['name' => 'Ler']);
 
     $this->get("/dashboard/habits/{$habit->id}/edit")->assertOk()->assertSee('Ler');
-    $this->put("/dashboard/habits/{$habit->id}", ['name' => 'Ler muito'])->assertRedirect(route('habits.index'));
+    $this->put("/dashboard/habits/{$habit->id}", ['name' => 'Ler muito'])->assertRedirect(route('habits.settings'));
 
     expect($habit->refresh()->name)->toBe('Ler muito');
 });
@@ -53,7 +53,7 @@ test('a user removes a habit and its logs', function () {
     $habit = $this->user->habits()->create(['name' => 'Ler']);
     $habit->habitLogs()->create(['user_id' => $this->user->id, 'completed_at' => '2026-03-10']);
 
-    $this->delete("/dashboard/habits/{$habit->id}")->assertRedirect(route('habits.index'));
+    $this->delete("/dashboard/habits/{$habit->id}")->assertRedirect(route('habits.settings'));
 
     $this->assertDatabaseEmpty('habits');
     $this->assertDatabaseEmpty('habit_logs');
@@ -295,7 +295,7 @@ test('a habit cannot be given to another user', function () {
     $other = User::factory()->create();
 
     $this->put("/dashboard/habits/{$habit->id}", ['name' => 'Nadar', 'user_id' => $other->id])
-        ->assertRedirect(route('habits.index'));
+        ->assertRedirect(route('habits.settings'));
 
     expect($habit->refresh())->name->toBe('Nadar')->user_id->toBe($this->user->id);
 });
@@ -328,4 +328,27 @@ test('the history of a habit without a creation date has no day before it', func
         ->assertOk()
         ->assertSee('01/01/2026 - quinta-feira - Não feito')
         ->assertDontSee(' - Ainda não existia');
+});
+
+test('the menu of a phone marks the page that is open', function (string $uri, string $label) {
+    $this->user->habits()->create(['name' => 'Ler']);
+
+    $html = $this->get($uri)->assertOk()->getContent();
+
+    expect(preg_match('/aria-current="page"\s+class="flex-1.*?<\/svg>\s*(\S+)/s', $html, $matches))->toBe(1)
+        ->and($matches[1])->toBe($label);
+})->with([
+    ['/dashboard/habits', 'Hoje'],
+    ['/dashboard/habits/historico', 'Histórico'],
+    ['/dashboard/habits/configurar', 'Gerenciar'],
+    ['/dashboard/habits/create', 'Gerenciar'],
+]);
+
+test('a refused name stays in the field to be fixed', function () {
+    $this->user->habits()->create(['name' => 'Ler']);
+    $habit = $this->user->habits()->create(['name' => 'Correr']);
+
+    $this->followingRedirects()->from("/dashboard/habits/{$habit->id}/edit")
+        ->put("/dashboard/habits/{$habit->id}", ['name' => 'Ler'])
+        ->assertSee('value="Ler"', false)->assertSee('Você já possui um hábito com esse nome')->assertSee('Cancelar');
 });

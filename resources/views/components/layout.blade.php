@@ -2,7 +2,9 @@
   'title' => null,
   'resume' => null,
   'image' => null,
+  'bare' => false,
 ])
+@php($hasTabBar = ! $bare && auth()->check() && Route::is('habits.*', 'account.*'))
 
 <!doctype html>
 <html lang="pt-br">
@@ -26,14 +28,22 @@
     @vite('resources/css/app.css')
   </head>
 
-  <body class="font-mono relative habit-bg min-h-screen flex flex-col justify-between">
+  <body @class(['font-mono relative habit-bg min-h-dvh flex flex-col justify-between', 'max-md:pb-13' => $hasTabBar])>
     {{-- HEADER --}}
-    <x-header />
+    @unless($bare)
+      <x-header />
+    @endunless
 
     {{ $slot }}
 
     {{-- FOOTER --}}
-    <x-footer />
+    @unless($bare)
+      <x-footer />
+    @endunless
+
+    @if($hasTabBar)
+      <x-tab-bar />
+    @endif
 
     {{-- TOAST --}}
     <x-toast />

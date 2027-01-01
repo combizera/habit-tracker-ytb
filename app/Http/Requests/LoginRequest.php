@@ -24,8 +24,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email',
-            'password' => 'required|min:6|max:60',
+            'email' => 'required|string|email',
+            'password' => 'required|string|min:6|max:60',
             'remember' => 'sometimes|accepted:'
         ];
     }
@@ -43,6 +43,8 @@ class LoginRequest extends FormRequest
             'email.required' => 'O campo e-mail é obrigatório.',
             'email.email' => 'O campo e-mail deve ser um endereço de e-mail válido.',
             'password.required' => 'O campo senha é obrigatório.',
+            'email.string' => 'O e-mail deve ser um texto válido.',
+            'password.string' => 'A senha deve ser um texto válido.',
             'password.min' => 'A senha deve ter no mínimo 6 caracteres.',
             'password.max' => 'A senha deve ter no máximo 60 caracteres.',
         ];

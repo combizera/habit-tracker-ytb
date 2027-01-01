@@ -46,6 +46,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'onboarded_at' => 'datetime',
+            'email_verified_at' => 'datetime',
         ];
     }
 
@@ -58,11 +59,38 @@ class User extends Authenticatable
     }
 
     /**
+     * For who just proved to own the email: whoever had access before loses it, in every device.
+     */
+    public function takeOver(string $password): void
+    {
+        $this->forceFill([
+            'password' => $password,
+            'email_verified_at' => now(),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $this->tokens()->delete();
+    }
+
+    /**
      * Who skips it stays without habits, so the habits alone cannot tell.
      */
     public function needsOnboarding(): bool
     {
         return $this->onboarded_at === null && $this->habits()->doesntExist();
+    }
+
+    /**
+     * @return array<int, string> The suggestions that are not in the list yet
+     */
+    public function suggestedHabits(): array
+    {
+        $owned = $this->habits()->pluck('name')->map(fn (string $name): string => Str::lower($name));
+
+        return array_values(array_filter(
+            Habit::SUGGESTIONS,
+            fn (string $name): bool => ! $owned->contains(Str::lower($name))
+        ));
     }
 
     public function habits(): HasMany

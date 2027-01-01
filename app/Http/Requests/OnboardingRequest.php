@@ -34,6 +34,7 @@ class OnboardingRequest extends FormRequest
     {
         return [
             'habits.required_without' => 'Escolha pelo menos um hábito ou crie o seu.',
+            'habits.array' => 'Envie os hábitos em uma lista.',
             'habits.*' => 'Escolha entre os hábitos da lista.',
             'name.max' => 'Deve ter no máximo 255 caracteres.',
             'name.string' => 'Deve ser texto.',

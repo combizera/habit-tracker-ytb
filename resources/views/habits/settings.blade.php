@@ -1,12 +1,12 @@
-<x-layout>
-  <main class="max-w-5xl mx-auto py-10 min-h-[calc(100vh-160px)] px-4 w-full">
+<x-layout title="Gerenciar hábitos">
+  <main class="max-w-5xl mx-auto py-6 md:py-10 px-4 w-full grow">
 
     {{-- NAVBAR --}}
     <x-navbar />
 
     <div class="flex flex-col gap-4 items-start">
       <x-title>
-        Configurar Hábitos
+        Gerenciar hábitos
       </x-title>
 
       <ul class="flex flex-col gap-2 mt-2 w-full">
@@ -21,7 +21,8 @@
 
               {{-- EDIT --}}
               <a
-                class="bg-white habit-shadow-lg p-1 md:p-2 hover:opacity-50"
+                class="bg-white habit-shadow-lg size-11 shrink-0 flex items-center justify-center hover:opacity-50"
+                aria-label="Editar {{ $item->name }}"
                 href="{{ route('habits.edit', $item->id) }}"
               >
                 <x-icons.edit />
@@ -33,7 +34,7 @@
                 data-dialog-open="delete-habit-{{ $item->id }}"
                 aria-haspopup="dialog"
                 aria-label="Excluir {{ $item->name }}"
-                class="habit-shadow-lg bg-red-500 text-white p-1 md:p-2 hover:opacity-50 cursor-pointer"
+                class="habit-shadow-lg bg-red-500 text-white size-11 shrink-0 flex items-center justify-center hover:opacity-50 cursor-pointer"
               >
                 <x-icons.trash />
               </button>
@@ -50,12 +51,9 @@
               </x-confirm-dialog>
             </li>
           @empty
-            <p>
-              Ainda não tem nenhuma hábito cadastrado
-            </p>
-            <a href="{{ route('habits.create') }}" class="bg-white p-2 border-2">
-              Cadastre um novo hábito agora
-            </a>
+            <li>
+              Ainda não tem nenhum hábito cadastrado
+            </li>
           @endforelse
         </ul>
 

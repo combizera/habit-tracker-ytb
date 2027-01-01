@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as ProviderUser;
 
@@ -98,7 +99,36 @@ test('a provider account without a name uses the nickname', function () {
     expect(User::query()->sole()->name)->toBe('ana');
 });
 
+test('who gives up or has a problem in the provider goes back to the login', function () {
+    $this->get('/auth/github/callback?error=access_denied')->assertRedirect(route('login'))->assertSessionHas('error');
+    $this->get('/auth/github/callback?code=abc&state=wrong')->assertRedirect(route('login'))->assertSessionHas('error');
+
+    $this->assertGuest();
+});
+
 test('an unknown provider is not found', function () {
     $this->get('/auth/facebook/redirect')->assertNotFound();
     $this->get('/auth/facebook/callback')->assertNotFound();
+});
+
+test('who signed up with the email of another person loses the access when the owner arrives', function () {
+    $user = User::factory()->unverified()->create(['email' => 'ana@example.com', 'remember_token' => 'old']);
+    $user->createToken('app');
+    fakeProvider('google', ['name' => 'Ana', 'email' => 'ana@example.com', 'email_verified' => true]);
+
+    $this->get('/auth/google/callback')->assertRedirect(route('habits.index'));
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertDatabaseEmpty('personal_access_tokens');
+    expect($user->refresh()->email_verified_at)->not->toBeNull()
+        ->and($user->remember_token)->not->toBe('old')
+        ->and(Hash::check('password', $user->password))->toBeFalse();
+});
+
+test('a new account from the social login already has a proved email', function () {
+    fakeProvider('github', ['name' => 'Ana', 'email' => 'ana@example.com']);
+
+    $this->get('/auth/github/callback');
+
+    expect(User::query()->sole()->email_verified_at)->not->toBeNull();
 });
