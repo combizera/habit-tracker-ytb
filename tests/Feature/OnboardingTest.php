@@ -22,9 +22,7 @@ test('guests are sent to the login page', function () {
 test('a new account goes through the onboarding', function () {
     auth()->logout();
 
-    $this->followingRedirects()->post('/cadastro', [
-        'name' => 'Bia Lima', 'email' => 'bia@example.com', 'password' => 'secret-password', 'password_confirmation' => 'secret-password',
-    ])->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto');
+    $this->followingRedirects()->post('/senha', signUp(['name' => 'Bia Lima', 'email' => 'bia@example.com']))->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto');
 });
 
 test('the chosen habits and the own one are ready to be marked', function () {

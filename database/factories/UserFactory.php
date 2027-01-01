@@ -29,7 +29,13 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'onboarded_at' => now(),
+            'email_verified_at' => now(),
         ];
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(['email_verified_at' => null]);
     }
 
     public function newcomer(): static

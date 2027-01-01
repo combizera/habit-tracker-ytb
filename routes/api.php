@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\DayController;
+use App\Http\Controllers\Api\EmailCodeController;
 use App\Http\Controllers\Api\HabitController;
 use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\OnboardingController;
@@ -13,6 +14,8 @@ Route::get('/ping', function () {
 });
 
 Route::prefix('v1')->group(function(){
+    Route::post('/email-code', [EmailCodeController::class, 'send'])->middleware('throttle:email-code')->name('api.code.send');
+    Route::post('/email-code/check', [EmailCodeController::class, 'check'])->middleware('throttle:register')->name('api.code.check');
     Route::post('/register', [TokenController::class, 'register'])->middleware('throttle:register')->name('api.auth.register');
     Route::post('/login', [TokenController::class, 'login'])->middleware('throttle:login')->name('api.auth.login');
 

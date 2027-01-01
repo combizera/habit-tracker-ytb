@@ -76,9 +76,7 @@ test('the same email can create a new and empty account', function () {
     addHabitWithLog($this->user);
     $this->delete('/conta', ['email' => 'ana@example.com']);
 
-    $this->post('/cadastro', [
-        'name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'password', 'password_confirmation' => 'password',
-    ])->assertRedirect(route('habits.index'));
+    $this->post('/senha', signUp())->assertRedirect(route('habits.index'));
 
     expect(User::query()->sole()->habits()->count())->toBe(0);
 });

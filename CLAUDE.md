@@ -12,7 +12,7 @@ year in a grid. Delivery order, one phase at a time:
 ## Stack
 
 - PHP 8.6 / Laravel 13, Blade, Tailwind v4, plain JavaScript (Vite)
-- Sanctum (API tokens), Socialite (GitHub and Google login)
+- Sanctum (API tokens), Socialite (GitHub and Google login), Resend (email)
 - PostgreSQL 17+; tests on SQLite in-memory
 - Pest (tests) / Pint (code style, Laravel preset)
 - Hosted on Laravel Cloud
@@ -60,6 +60,15 @@ it with `DB_*` exported.
 - **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear
   and cannot be marked before that. Days up to `Habit::DAYS_BACK` can be marked; older
   ones belong to the future calendar.
+
+- **Nobody gets an account without proving the email.** Email, code, password: the same steps
+  (`SendEmailCode`, `CheckEmailCode`, `SavePassword`) create an account and change a
+  forgotten password. The social login also proves it. An account from before, with an empty
+  `email_verified_at`, loses the old password and tokens when its owner proves the email
+  (`User::takeOver`).
+- **Before the right code, never say if an email has an account.**
+- **The codes live in the database,** not in the cache: in production it is a file, and a
+  deploy erases it.
 
 - **The onboarding** opens from "Hoje" while `User::needsOnboarding()`. It can be done
   again from the account: it only adds habits, never removes. No tour library.

@@ -33,6 +33,11 @@ class OAuthController extends Controller
             'password' => Str::password(32),
         ]);
 
+        // The provider proved the email. The old password can be of someone else, who signed up with it first
+        if ($user->email_verified_at === null) {
+            $user->takeOver(Str::password(32));
+        }
+
         Auth::login($user);
 
         return redirect(route('habits.index'));

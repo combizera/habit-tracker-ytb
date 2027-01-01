@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Vite;
 
 test('guests can open the public pages', function (string $uri) {
     $this->get($uri)->assertOk();
-})->with(['/', '/login', '/cadastro', '/up']);
+})->with(['/', '/login', '/cadastro', '/esqueci-minha-senha', '/up']);
 
 test('logged in users can open the home page', function () {
     $this->actingAs(User::factory()->create())
