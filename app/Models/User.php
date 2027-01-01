@@ -65,6 +65,19 @@ class User extends Authenticatable
         return $this->onboarded_at === null && $this->habits()->doesntExist();
     }
 
+    /**
+     * @return array<int, string> The suggestions that are not in the list yet
+     */
+    public function suggestedHabits(): array
+    {
+        $owned = $this->habits()->pluck('name')->map(fn (string $name): string => Str::lower($name));
+
+        return array_values(array_filter(
+            Habit::SUGGESTIONS,
+            fn (string $name): bool => ! $owned->contains(Str::lower($name))
+        ));
+    }
+
     public function habits(): HasMany
     {
         return $this->hasMany(Habit::class);

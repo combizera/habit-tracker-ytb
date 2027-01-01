@@ -10,10 +10,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
+    private const int TOKEN_DAYS_WITHOUT_USE = 90;
+
     /**
      * Register any application services.
      */
@@ -30,11 +34,23 @@ class AppServiceProvider extends ServiceProvider
         $this->createViteMacros();
         $this->configureUrls();
         $this->configureRateLimits();
+        $this->configureTokens();
 
         // An address with something else is not found, instead of an error in PHP or in Postgres
         Route::pattern('habit', '[0-9]{1,18}');
         Route::pattern('year', '[0-9]{4}');
         Route::pattern('date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+
+    /**
+     * Who uses the app stays signed in. A token forgotten in an old phone stops working.
+     */
+    private function configureTokens(): void
+    {
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+                && ($token->last_used_at ?? $token->created_at)->gt(now()->subDays(self::TOKEN_DAYS_WITHOUT_USE))
+        );
     }
 
     private function configureRateLimits(): void

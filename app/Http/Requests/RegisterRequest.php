@@ -24,8 +24,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => 'required|max:255|string',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6|max:60|confirmed',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6|max:60|confirmed',
         ];
     }
 
@@ -45,9 +45,12 @@ class RegisterRequest extends FormRequest
 
             'email.required' => 'O campo e-mail é obrigatório.',
             'email.email' => 'O campo e-mail deve ser um endereço de e-mail válido',
+            'email.string' => 'O e-mail deve ser um texto válido.',
+            'email.max' => 'O e-mail deve ter no máximo 255 caracteres.',
             'email.unique' => 'O e-mail já está em uso.',
 
             'password.required' => 'O campo senha é obrigatório.',
+            'password.string' => 'A senha deve ser um texto válido.',
             'password.min' => 'A senha deve ter no mínimo 6 caracteres.',
             'password.max' => 'A senha deve ter no máximo 60 caracteres.',
             'password.confirmed' => 'As senhas não coincidem.',

@@ -23,14 +23,21 @@ DB_CONNECTION=pgsql DB_DATABASE=habit_tracker_test php artisan test
 
 ## API
 
-As rotas ficam em `/api/v1` e respondem em JSON. O login devolve um `token`, que vai no
-cabeçalho `Authorization: Bearer <token>` das outras chamadas.
+As rotas ficam em `/api/v1` e respondem em JSON. Criar conta e entrar devolvem um `token`,
+que vai no cabeçalho `Authorization: Bearer <token>` das outras chamadas. Ele para de valer
+depois de 90 dias sem uso.
 
 | Método | Rota | O que faz | Resposta |
 |---|---|---|---|
+| `POST` | `/register` | cria a conta com `name`, `email`, `password` e `password_confirmation` | `201` |
 | `POST` | `/login` | entra com `email` e `password` | `201` |
 | `POST` | `/logout` | remove o token usado | `200` |
 | `POST` | `/logout-all` | remove todos os tokens da pessoa | `200` |
+| `GET` | `/account` | dados da pessoa | `200` |
+| `DELETE` | `/account` | exclui a conta e tudo dela; o `email` confirma | `200` |
+| `GET` | `/onboarding` | sugestões de hábitos que a pessoa ainda não tem | `200` |
+| `POST` | `/onboarding` | adiciona as sugestões de `habits` e um hábito próprio em `name` | `200` |
+| `POST` | `/onboarding/skip` | pula as boas-vindas | `200` |
 | `GET` | `/habits` | lista os hábitos em ordem alfabética | `200` |
 | `POST` | `/habits` | cria um hábito com `name` | `201` |
 | `GET` | `/habits/{id}` | mostra um hábito | `200` |
@@ -40,7 +47,19 @@ cabeçalho `Authorization: Bearer <token>` das outras chamadas.
 | `PUT` | `/habits/{id}/log` | marca ou desmarca, com `date` e `completed` | `200` |
 | `GET` | `/history/{ano}` | dias feitos de cada hábito no ano; sem ano, o atual | `200` |
 
-Toda resposta tem `success`. Um hábito vem dentro de `data`:
+Toda resposta tem `success`. Criar conta e entrar respondem assim, e `/account` traz o mesmo
+`data`. Com `needs_onboarding`, o app abre as boas-vindas:
+
+```json
+{
+  "success": true,
+  "message": "Sua conta foi criada.",
+  "token": "1|abc123",
+  "data": { "id": 1, "name": "Ana", "email": "ana@example.com", "needs_onboarding": true }
+}
+```
+
+Um hábito vem dentro de `data`:
 
 ```json
 { "success": true, "data": { "id": 1, "name": "Ler", "created_at": "2027-01-01T22:30:00-03:00" } }

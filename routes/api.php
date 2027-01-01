@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\DayController;
 use App\Http\Controllers\Api\HabitController;
 use App\Http\Controllers\Api\HistoryController;
+use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,12 +13,22 @@ Route::get('/ping', function () {
 });
 
 Route::prefix('v1')->group(function(){
-    Route::post('/login', [TokenController::class, 'login'])->middleware('throttle:login')->name('auth.store');
+    Route::post('/register', [TokenController::class, 'register'])->middleware('throttle:register')->name('api.auth.register');
+    Route::post('/login', [TokenController::class, 'login'])->middleware('throttle:login')->name('api.auth.login');
 
     // AUTH
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function(){
-        Route::post('/logout', [TokenController::class, 'logout'])->name('auth.destroy');
-        Route::post('/logout-all', [TokenController::class, 'logoutAll'])->name('auth.logoutAll');
+        Route::post('/logout', [TokenController::class, 'logout'])->name('api.auth.logout');
+        Route::post('/logout-all', [TokenController::class, 'logoutAll'])->name('api.auth.logoutAll');
+
+        // ACCOUNT
+        Route::get('/account', [AccountController::class, 'show'])->name('api.account.show');
+        Route::delete('/account', [AccountController::class, 'destroy'])->name('api.account.destroy');
+
+        // ONBOARDING
+        Route::get('/onboarding', [OnboardingController::class, 'show'])->name('api.onboarding.show');
+        Route::post('/onboarding', [OnboardingController::class, 'store'])->name('api.onboarding.store');
+        Route::post('/onboarding/skip', [OnboardingController::class, 'skip'])->name('api.onboarding.skip');
 
         // HABITS
         Route::prefix('habits')->name('api.habits.')->controller(HabitController::class)->group(function () {

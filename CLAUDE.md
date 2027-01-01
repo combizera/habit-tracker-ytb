@@ -53,7 +53,8 @@ it with `DB_*` exported.
   date"), not "toggle". Authorize in the route (`->can()`), so it comes before the
   validation. Route names start with `api.`, or they replace the ones of the site.
   Every answer has `success`, added by `AddSuccessToApi` and never by hand, so no empty
-  `204`. Every signed-in route has `throttle:api`. The README lists the routes.
+  `204`. Every signed-in route has `throttle:api`.
+  A token ends after 90 days without use, never while the person uses the app. The README lists the routes.
 - **Dates:** `completed_at` is a date without time, one row per habit and day. The
   app timezone is `America/Sao_Paulo`.
 - **A habit exists from the day it was created** (`Habit::isOpenOn`): it does not appear
