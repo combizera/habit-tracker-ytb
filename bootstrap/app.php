@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -30,6 +31,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The default messages are in English, and the one of the 404 has the name of the model
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+            // Laravel adds "(and 2 more errors)" to the first one
+            if ($exception instanceof ValidationException && $response instanceof JsonResponse && $request->is('api/*')) {
+                return $response->setData(['message' => $exception->validator->errors()->first(), 'errors' => $exception->errors()]);
+            }
+
             $message = match ($response->getStatusCode()) {
                 Response::HTTP_UNAUTHORIZED => 'Entre na sua conta para continuar.',
                 Response::HTTP_FORBIDDEN => 'Você não tem acesso a isso.',

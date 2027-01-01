@@ -60,3 +60,14 @@ test('the site does not get the format of the api', function () {
     $this->get('/nothing')->assertNotFound()->assertSee('Página não encontrada');
     $this->postJson('/login')->assertUnprocessable()->assertJsonMissingPath('success');
 });
+
+test('with many errors the message is the first one, all in portuguese', function () {
+    $this->postJson('/api/v1/login')->assertUnprocessable()->assertExactJson([
+        'success' => false,
+        'message' => 'O campo e-mail é obrigatório.',
+        'errors' => [
+            'email' => ['O campo e-mail é obrigatório.'],
+            'password' => ['O campo senha é obrigatório.'],
+        ],
+    ]);
+});
