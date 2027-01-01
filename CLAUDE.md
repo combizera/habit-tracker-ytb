@@ -216,7 +216,9 @@ tests, issues or PRs.
 ### Pull requests
 
 - Title `[FEAT] ...` or `[FIX] ...` in English; description in Portuguese, with
-  `## Resumo` and, when something is needed to publish, `## Deploy`
+  `## Resumo`: what changed for who uses the product, and the tests
+- **Nothing about our own production:** no hosting setup, variables already configured,
+  pending steps or state of the server. Tell the owner in the conversation instead
 - No "Generated with" footer
 - After opening one, run the branch locally on a disposable database with
   `migrate:fresh --seed`, and open the changed screen in the browser, signed in
