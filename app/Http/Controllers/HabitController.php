@@ -9,12 +9,10 @@ use App\Models\Habit;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HabitController extends Controller
@@ -104,7 +102,7 @@ class HabitController extends Controller
 
     public function settings()
     {
-        $habits = $this->alphabetically(Auth::user()->habits);
+        $habits = Habit::alphabetically(Auth::user()->habits);
 
         return view('habits.settings', compact('habits'));
     }
@@ -137,7 +135,7 @@ class HabitController extends Controller
         $startDate = "{$selectedYear}-01-01";
         $endDate = "{$selectedYear}-12-31";
 
-        $habits = $this->alphabetically(
+        $habits = Habit::alphabetically(
             Auth::user()->habits()
                 ->with(['habitLogs' => fn ($query) => $query->whereBetween('completed_at', [$startDate, $endDate])])
                 ->get()
@@ -152,7 +150,7 @@ class HabitController extends Controller
             ->with(['habitLogs' => fn ($query) => $query->where('completed_at', '>=', Habit::firstOpenDay()->toDateString())])
             ->get();
 
-        $habits = $this->alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
+        $habits = Habit::alphabetically($week->filter(fn (Habit $habit): bool => $habit->isOpenOn($day)));
 
         // The arrow stops where there is nothing else to see
         $hasPreviousDay = collect(CarbonPeriod::create(Habit::firstOpenDay(), $day->copy()->subDay()))
@@ -161,18 +159,5 @@ class HabitController extends Controller
             ));
 
         return view('dashboard', compact('habits', 'day', 'hasPreviousDay'));
-    }
-
-    /**
-     * Sorted here because the order of the database depends on its collation.
-     *
-     * @param  Collection<int, Habit>  $habits
-     * @return Collection<int, Habit>
-     */
-    private function alphabetically(Collection $habits): Collection
-    {
-        return $habits
-            ->sortBy(fn (Habit $habit): string => Str::lower(Str::ascii($habit->name)))
-            ->values();
     }
 }

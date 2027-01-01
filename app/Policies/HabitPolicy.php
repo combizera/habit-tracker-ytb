@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Habit;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class HabitPolicy
 {
@@ -13,7 +12,7 @@ class HabitPolicy
      */
     public function view(User $user, Habit $habit): bool
     {
-        return true;
+        return $user->id === $habit->user_id;
     }
 
     /**
