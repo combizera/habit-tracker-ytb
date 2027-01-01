@@ -4,12 +4,12 @@ document.querySelectorAll('[data-dialog-open]').forEach(($button) => {
 
   $button.addEventListener('click', () => {
     $dialog.showModal();
-    // O navegador foca o primeiro botão, que abriria destacado
+    // The browser focuses the first button, which would open highlighted
     $dialog.focus();
   });
 
-  // O conteúdo cobre o diálogo inteiro, então só o fundo tem o próprio diálogo como alvo.
-  // O clique precisa começar e terminar fora: selecionar um texto e soltar fora não fecha.
+  // The content covers the whole dialog, so only the backdrop has the dialog itself as target.
+  // The click must start and end outside: selecting text and releasing outside does not close.
   $dialog.addEventListener('pointerdown', (event) => {
     startedOutside = event.target === $dialog;
   });

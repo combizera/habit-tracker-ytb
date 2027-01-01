@@ -26,7 +26,7 @@
     </div>
 
     <div class="flex flex-wrap justify-end gap-3">
-      {{-- formmethod="dialog" fecha sem enviar o formulário --}}
+      {{-- formmethod="dialog" closes without sending the form --}}
       <button
         type="submit"
         formmethod="dialog"
