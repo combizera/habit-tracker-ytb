@@ -11,6 +11,17 @@
       @endif
     </p>
 
+    @if($habits->isNotEmpty())
+      <section class="mt-6">
+        <h2 class="font-bold mb-3">Você já tem ({{ $habits->count() }})</h2>
+        <ul class="flex flex-wrap gap-2">
+          @foreach($habits as $name)
+            <li class="border-2 border-black bg-white px-2 py-1 text-sm min-w-0 wrap-anywhere">{{ $name }}</li>
+          @endforeach
+        </ul>
+      </section>
+    @endif
+
     <form id="onboarding" action="{{ route('onboarding.store') }}" method="POST" class="mt-6 flex flex-col gap-6">
       @csrf
 

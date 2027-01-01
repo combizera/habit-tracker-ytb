@@ -24,7 +24,7 @@ test('a new account goes through the onboarding', function () {
 
     $this->followingRedirects()->post('/cadastro', [
         'name' => 'Bia Lima', 'email' => 'bia@example.com', 'password' => 'secret-password', 'password_confirmation' => 'secret-password',
-    ])->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto');
+    ])->assertOk()->assertSee('Oi, Bia!')->assertSee('Beber água')->assertSee('Pular por enquanto')->assertDontSee('Você já tem');
 });
 
 test('the chosen habits and the own one are ready to be marked', function () {
@@ -40,8 +40,8 @@ test('the chosen habits and the own one are ready to be marked', function () {
 test('sending twice or repeating a name creates each habit once', function () {
     $data = ['habits' => ['Beber água'], 'name' => 'beber ÁGUA'];
 
-    $this->post('/boas-vindas', $data)->assertRedirect(route('habits.index'));
-    $this->post('/boas-vindas', $data)->assertRedirect(route('habits.index'));
+    $this->post('/boas-vindas', $data)->assertSessionHas('success', 'Tudo pronto! Marque o que você já fez hoje.');
+    $this->post('/boas-vindas', $data)->assertSessionHas('warning', 'Esses hábitos já estão na sua lista.');
 
     expect($this->user->habits()->sole()->name)->toBe('Beber água');
 });
@@ -85,7 +85,8 @@ test('doing it again only adds habits', function () {
     $this->get('/boas-vindas')->assertOk()
         ->assertDontSee('value="Beber água"', false)->assertSee('value="Dormir cedo"', false)
         ->assertDontSee('Pular por enquanto')->assertSee('Voltar sem adicionar');
-    $this->post('/boas-vindas', ['habits' => ['Dormir cedo']]);
+    $this->get('/boas-vindas')->assertSeeInOrder(['Você já tem (1)', 'Beber água', 'Sugestões']);
+    $this->post('/boas-vindas', ['habits' => ['Dormir cedo']])->assertSessionHas('success', '1 hábito adicionado à sua lista.');
 
     expect($this->user->habits()->pluck('name')->all())->toBe(['Beber água', 'Dormir cedo'])
         ->and($habit->fresh()->created_at->equalTo($habit->created_at))->toBeTrue()
