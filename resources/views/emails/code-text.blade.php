@@ -1,5 +1,7 @@
-Use este código para continuar: {{ $code }}
+Seu código chegou
 
-Ele vale por {{ $minutes }} minutos. Não passe este código para ninguém.
+Digite este código no {{ config('app.name') }} para confirmar seu e-mail: {{ $code }}
+
+O código vale por {{ $minutes }} minutos.
 
 Não foi você que pediu? Pode ignorar este e-mail.

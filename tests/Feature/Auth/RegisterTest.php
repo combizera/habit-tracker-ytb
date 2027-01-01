@@ -160,5 +160,6 @@ test('the email shows the code and how long it lasts', function () {
     $mail = new EmailCodeMail('123456');
 
     $mail->assertHasSubject('123456 é o seu código do '.config('app.name'));
-    $mail->assertSeeInHtml('123456')->assertSeeInHtml('15 minutos')->assertSeeInText('123456');
+    $mail->assertSeeInHtml('123456')->assertSeeInHtml('15 minutos')->assertSeeInHtml('<meta charset="utf-8">', false);
+    $mail->assertSeeInText('123456')->assertSeeInText('15 minutos');
 });

@@ -152,6 +152,9 @@ owner to find it.
   the habit existed is striped and a future day is an empty outline. Every state has its
   own shape, not only a color, and is named in the legend and in the `title`.
 - **A wide grid opens on the most recent day** on a phone, not on January.
+- **The emails do not copy the site:** white card, system font and a little orange, with the
+  flame always beside the name. Images go inside the email, as PNG.
+- **When a new visual is uncertain, show three options** before choosing one.
 - **Keep the visual identity:** orange, black borders and hard shadows
   (`habit-shadow-lg`, `habit-btn`).
 
